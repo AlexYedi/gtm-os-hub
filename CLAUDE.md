@@ -8,8 +8,7 @@ A live, projection-based hub. One Next.js app, two audiences:
 - **The Cockpit** (`/cockpit`) — private, auth-gated management surface.
 - **GTM Portfolio** (`/portfolio`) — public; only explicitly published items render. Progress against
   Clay University's courses and certification tracks, plus the notes, builds and tests made along
-  the way. **Not built yet:** until GTM-35 merges, the live surface is still GTM University at
-  `/university`, serving the home-grown curriculum. GTM-35 removes this note.
+  the way. `/university` redirects here (G-04).
 
 It is a **projection layer**: it owns ~zero canonical state and reads its data sources
 (GitHub, Linear, Notion, Supabase) over external APIs. The data lives in a separate private
