@@ -1,5 +1,11 @@
 # GTM University
 
+> **Retired 2026-12-05 — see G-04 (`docs/specs/gtm/G-04-gtm-portfolio-clay-university.md`, GTM-35).**
+> Clay University is now the curriculum and this surface became the GTM Portfolio at `/portfolio`
+> (`/university` redirects). The home-grown curriculum is retired in place: its rows, progress,
+> time, submissions and `unit_id` slugs are kept (`retired_at` set by migration 0007), and
+> `content/curriculum/` stays as the record. The rest of this page describes the retired design.
+
 A de-time-boxed, **self-instrumented** full-stack GTM learning experience built into the Hub. It
 presents an elevated 9-domain curriculum, captures submitted work + **time-on-task**, and forecasts
 remaining effort from real velocity. It doubles as a public portfolio artifact — the rung-1

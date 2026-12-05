@@ -1,15 +1,16 @@
 #!/usr/bin/env bun
 /**
- * Sync the content-as-code curriculum -> learning.curriculum_unit.
+ * Sync the Clay University catalog (content/clay/catalog.ts) -> learning.curriculum_unit.  (G-04)
  *
- *   bun scripts/sync-curriculum.ts --sql     # print idempotent upsert SQL (no DB needed)
- *   bun scripts/sync-curriculum.ts           # live upsert — only works if `learning` is exposed to the Data API (it is not by default)
+ *   bun scripts/sync-curriculum.ts --sql        # print idempotent upsert SQL for the Clay catalog (no DB needed)
+ *   bun scripts/sync-curriculum.ts --sql --v1   # print the RETIRED GTM University tree (record only; rows already exist)
+ *   bun scripts/sync-curriculum.ts              # live upsert — fails with PGRST106 because `learning` is not exposed
  *
- * The content-as-code tree (content/curriculum) stays the source of truth;
- * curriculum_unit is a derived projection so SQL can roll up progress + time.
- * Upsert-only (never prunes) so removing a unit can't orphan logged work.
+ * Requires migration 0007 (the Clay columns). Upsert-only, never prunes, so logged work can't be orphaned.
+ * Paste the printed SQL into the Supabase SQL editor.
  */
-import { flattenCurriculum, assertUniqueIds, assertPathCoverage, curriculumTotals } from '../lib/curriculum'
+import { assertPathCoverage, assertUniqueIds, flattenCurriculum } from '../lib/curriculum'
+import { assertUniqueClayIds, clayTotals, flattenClayCatalog } from '../lib/clay-catalog'
 
 function sqlStr(v: string): string {
   return `'${v.replace(/'/g, "''")}'`
@@ -21,6 +22,33 @@ function sqlVal(v: string | number | boolean | null): string {
   return sqlStr(v)
 }
 
+/** Clay catalog upsert (default). Parents precede children, so the FK holds inside one statement. */
+export function buildClayUpsertSql(): string {
+  const rows = flattenClayCatalog()
+  const values = rows
+    .map(
+      (r) =>
+        `  (${sqlStr(r.unit_id)}, ${sqlVal(r.parent_id)}, ${sqlStr(r.level)}, ${sqlStr(r.domain_id)}, ` +
+        `${sqlStr(r.competency_mode)}, null, ${sqlStr(r.title)}, null, false, ${r.sort_order}, ` +
+        `${sqlVal(r.unit_type)}, ${sqlVal(r.source_slug)}, ${sqlStr(r.source_url)}, ${sqlVal(r.stated_minutes)}, ` +
+        `${sqlVal(r.minutes_stated_unit)}, ${sqlStr(r.verified_on)})`,
+    )
+    .join(',\n')
+  return `-- G-04 Clay catalog sync. Requires 0007. Re-runnable.
+insert into learning.curriculum_unit
+  (unit_id, parent_id, level, domain_id, competency_mode, kind, title, complexity, is_capstone, sort_order,
+   unit_type, source_slug, source_url, stated_minutes, minutes_stated_unit, verified_on)
+values
+${values}
+on conflict (unit_id) do update set
+  parent_id = excluded.parent_id, level = excluded.level, domain_id = excluded.domain_id,
+  competency_mode = excluded.competency_mode, title = excluded.title, sort_order = excluded.sort_order,
+  unit_type = excluded.unit_type, source_slug = excluded.source_slug, source_url = excluded.source_url,
+  stated_minutes = excluded.stated_minutes, minutes_stated_unit = excluded.minutes_stated_unit,
+  verified_on = excluded.verified_on, synced_at = now();`
+}
+
+/** The retired GTM University tree (kept for the record; not synced by default). */
 export function buildUpsertSql(): string {
   const rows = flattenCurriculum()
   const values = rows
@@ -43,11 +71,15 @@ on conflict (unit_id) do update set
 }
 
 async function main() {
-  assertUniqueIds()
-  assertPathCoverage()
-  const totals = curriculumTotals()
+  const v1 = process.argv.includes('--v1')
+  if (v1) {
+    assertUniqueIds()
+    assertPathCoverage()
+  } else {
+    assertUniqueClayIds()
+  }
   if (process.argv.includes('--sql')) {
-    console.log(buildUpsertSql())
+    console.log(v1 ? buildUpsertSql() : buildClayUpsertSql())
     return
   }
   const url = process.env.SUPABASE_URL
@@ -58,16 +90,17 @@ async function main() {
   }
   const { createClient } = await import('@supabase/supabase-js')
   const sb = createClient(url, key, { auth: { persistSession: false } })
-  const rows = flattenCurriculum().map((r) => ({ ...r, synced_at: new Date().toISOString() }))
+  const now = new Date().toISOString()
+  const rows = (v1 ? flattenCurriculum() : flattenClayCatalog()).map((r) => ({ ...r, synced_at: now }))
   const { error } = await sb.schema('learning').from('curriculum_unit').upsert(rows, { onConflict: 'unit_id' })
   if (error) {
     console.error('Sync failed:', error.message)
-    // The learning schema is deliberately not exposed to the Data API (only `public` is), so the
-    // live path fails with PGRST106. Generate SQL and run it in the Supabase SQL editor instead.
+    // `learning` is deliberately not exposed to the Data API (only `public` is) → PGRST106.
     if (error.code === 'PGRST106') console.error('Use: bun run sync:curriculum:sql, then paste the output into the SQL editor.')
     process.exit(1)
   }
-  console.error(`Synced ${rows.length} units (${totals.areas} areas, ${totals.modules} modules, ${totals.subtasks} subtasks).`)
+  const t = clayTotals()
+  console.error(v1 ? `Synced ${rows.length} retired units.` : `Synced ${rows.length} units (${t.courses} courses, ${t.lessons} lessons, ${t.certSteps} cert steps).`)
 }
 
-main()
+if (import.meta.main) main()

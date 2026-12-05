@@ -56,3 +56,31 @@ test('no public.v_public_* view definition references a private/PII column', () 
     }
   }
 })
+
+// G-04 (GTM-35) — 0007 re-creates v_public_submissions. Pin its output columns: the pre-0007 seven,
+// in order, plus `unit_ids` as the ONLY addition. Any other new column fails here and needs review.
+test('latest v_public_submissions adds only unit_ids to the 0002 columns', () => {
+  const blocks = publicViewBlocks().filter((b) => b.name === 'v_public_submissions')
+  const latest = blocks[blocks.length - 1].body
+  const selectList = latest.slice(latest.search(/\bselect\b/i) + 'select'.length, latest.search(/\bfrom\s+learning\.submission\s+s\b/i))
+  const items: string[] = []
+  let depth = 0
+  let cur = ''
+  for (const ch of selectList) {
+    if (ch === '(') depth++
+    if (ch === ')') depth--
+    if (ch === ',' && depth === 0) {
+      items.push(cur)
+      cur = ''
+    } else cur += ch
+  }
+  items.push(cur)
+  const outputNames = items.map((raw) => {
+    const top = raw.replace(/\([\s\S]*\)/g, '()').trim()
+    const alias = top.match(/\bas\s+(\w+)\s*$/i)
+    return alias ? alias[1] : (top.split('.').pop() ?? top).trim()
+  })
+  expect(outputNames).toEqual([
+    'unit_id', 'learner', 'kind', 'title', 'public_summary', 'artifact_url', 'submitted_on', 'unit_ids',
+  ])
+})

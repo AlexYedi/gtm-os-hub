@@ -53,6 +53,17 @@ test('live parts derive real metrics, never hardcoded', () => {
   expect(m.spine.metric).toContain('59')
 })
 
+test('portfolio parts derive the G-04 metrics (lessons + published), never pace', () => {
+  const m = buildStatusMap({
+    ...EMPTY_PARTS,
+    university: { lessonsDone: 12, lessonsTotal: 172, published: 3, coursesTotal: 17 },
+  })
+  expect(m.learning.status).toBe('live')
+  expect(m.learning.metric).toBe('12/172 lessons')
+  expect(m.university.status).toBe('live')
+  expect(m.university.metric).toBe('3 published · 17 courses')
+})
+
 test('topic intelligence takes precedence over raw spine counts on the spine node', () => {
   const m = buildStatusMap({
     ...EMPTY_PARTS,
