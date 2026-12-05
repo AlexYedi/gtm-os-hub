@@ -2,8 +2,11 @@
 
 import { randomUUID } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
 import { assertCockpit } from '@/lib/auth'
 import { admin } from '@/lib/supabase/admin'
+import { parseArtifactForm } from '@/lib/portfolio-artifact'
+import { isClayUnit } from '@/lib/clay-catalog'
 
 // Every action re-verifies auth FIRST (Server Actions are public POST endpoints;
 // the /cockpit middleware only gates navigation). Same severity as the PII gate.
@@ -14,13 +17,13 @@ async function rpc(fn: string, args: Record<string, unknown>) {
 }
 
 function refresh() {
-  revalidatePath('/cockpit/university')
-  revalidatePath('/university')
+  revalidatePath('/cockpit/portfolio')
+  revalidatePath('/portfolio')
 }
 
 export async function startTimerAction(formData: FormData) {
   await assertCockpit()
-  const unitId = String(formData.get('unitId') || '')
+  const unitId = clayUnitOrNull(formData)
   if (!unitId) return
   await rpc('uni_start_timer', { p_unit_id: unitId, p_client_entry_id: randomUUID() })
   refresh()
@@ -35,7 +38,7 @@ export async function stopTimerAction(formData: FormData) {
 
 export async function addManualTimeAction(formData: FormData) {
   await assertCockpit()
-  const unitId = String(formData.get('unitId') || '')
+  const unitId = clayUnitOrNull(formData)
   const minutes = Number.parseInt(String(formData.get('minutes') || ''), 10)
   const note = (formData.get('note') as string)?.trim() || null
   if (!unitId || !Number.isFinite(minutes) || minutes <= 0) return
@@ -51,7 +54,7 @@ export async function addManualTimeAction(formData: FormData) {
 
 export async function setStatusAction(formData: FormData) {
   await assertCockpit()
-  const unitId = String(formData.get('unitId') || '')
+  const unitId = clayUnitOrNull(formData)
   const status = String(formData.get('status') || '')
   const level = (formData.get('level') as string)?.trim() || null
   if (!unitId || !status) return
@@ -59,19 +62,36 @@ export async function setStatusAction(formData: FormData) {
   refresh()
 }
 
-export async function submitWorkAction(formData: FormData) {
-  await assertCockpit()
+/** Retired-curriculum guard: new time/status/artifacts only go to Clay units. */
+function clayUnitOrNull(formData: FormData): string | null {
   const unitId = String(formData.get('unitId') || '')
-  const title = String(formData.get('title') || '').trim()
-  if (!unitId || !title) return
-  await rpc('uni_submit_work', {
-    p_unit_id: unitId,
-    p_kind: String(formData.get('kind') || 'exercise'),
-    p_title: title,
-    p_body_md: (formData.get('body') as string)?.trim() || null,
-    p_artifact_url: (formData.get('artifactUrl') as string)?.trim() || null,
-    p_is_public: formData.get('isPublic') === 'on',
-    p_public_summary: (formData.get('summary') as string)?.trim() || null,
+  return unitId && isClayUnit(unitId) ? unitId : null
+}
+
+/**
+ * Portfolio artifact (G-04 D6). Validation — including the REQUIRED "no prospect names / no Clay app
+ * links" confirmation before is_public is accepted — runs here on the server, not only in the form.
+ */
+export async function submitArtifactAction(formData: FormData) {
+  await assertCockpit()
+  const back = String(formData.get('back') || '/cockpit/portfolio')
+  const safeBack = back.startsWith('/cockpit/portfolio') ? back : '/cockpit/portfolio'
+  const parsed = parseArtifactForm(formData)
+  if (!parsed.ok) {
+    const sep = safeBack.includes('?') ? '&' : '?'
+    redirect(`${safeBack}${sep}error=${encodeURIComponent(parsed.error)}`)
+  }
+  const a = parsed.value
+  await rpc('uni_submit_artifact', {
+    p_unit_ids: a.unitIds,
+    p_kind: a.kind,
+    p_title: a.title,
+    p_body_md: a.bodyMd,
+    p_artifact_url: a.artifactUrl,
+    p_is_public: a.isPublic,
+    p_public_summary: a.publicSummary,
   })
   refresh()
+  const sep = safeBack.includes('?') ? '&' : '?'
+  redirect(`${safeBack}${sep}saved=1`)
 }

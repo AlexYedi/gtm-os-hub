@@ -7,7 +7,7 @@ import {
   MovementRowBrief,
 } from '@/components/signal/ui'
 
-// Public + cacheable — route segment owns the ISR window (matches /system, /university).
+// Public + cacheable — route segment owns the ISR window (matches /system, /portfolio).
 export const revalidate = 900
 
 export const metadata = {
@@ -59,8 +59,8 @@ export default async function SignalPage() {
             Living System Map
           </Link>
           <span className="rounded-md bg-surface px-3 py-1.5 font-medium text-ink shadow-sm">Signal</span>
-          <Link href="/university" className="rounded-md px-3 py-1.5 text-ink-soft hover:text-ink">
-            GTM University
+          <Link href="/portfolio" className="rounded-md px-3 py-1.5 text-ink-soft hover:text-ink">
+            GTM Portfolio
           </Link>
         </nav>
       </header>

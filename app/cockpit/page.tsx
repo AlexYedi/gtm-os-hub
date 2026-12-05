@@ -17,7 +17,7 @@ import { TopicIntelHealthStrip } from '@/components/cockpit/TopicIntelHealthStri
 
 import { formatDate } from '@/lib/format'
 
-// Private, uncached (mirrors app/cockpit/university). Never cached, never public.
+// Private, uncached (mirrors app/cockpit/portfolio). Never cached, never public.
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Cockpit — Roadmap' }
 
@@ -55,8 +55,8 @@ export default async function Cockpit() {
           The public map shows counts only.
         </p>
         <nav className="mt-3 flex gap-3 font-mono text-xs text-ink-soft">
-          <Link href="/cockpit/university" className="hover:text-ink">
-            → GTM University
+          <Link href="/cockpit/portfolio" className="hover:text-ink">
+            → GTM Portfolio
           </Link>
           <Link href="/system" className="hover:text-ink">
             → public system map

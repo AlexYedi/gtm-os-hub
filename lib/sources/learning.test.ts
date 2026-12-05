@@ -60,3 +60,51 @@ test('assertPublicSafe throws if raw PII reaches a public payload (simulated lea
   }
   expect(() => assertPublicSafe(leaked, 'simulated leak')).toThrow(/egress blocked/i)
 })
+
+// ── G-04 (GTM-35): portfolio artifacts ───────────────────────────────────
+
+const row = (over: Record<string, unknown> = {}) => ({
+  unit_id: 'clay-lesson-build-a-claygent',
+  kind: 'build',
+  title: 'Claygent build',
+  public_summary: 'What I built',
+  artifact_url: null as string | null,
+  submitted_on: '2026-12-05',
+  ...over,
+})
+
+test('mapSubmission maps unit_ids and keeps the primary unit first', () => {
+  const out = mapSubmission(row({ unit_ids: ['clay-course-clay-101', 'clay-lesson-build-a-claygent'] }))
+  expect(out.unitIds).toEqual(['clay-lesson-build-a-claygent', 'clay-course-clay-101'])
+})
+
+test('mapSubmission falls back to the primary unit when unit_ids is absent (pre-0007 DB)', () => {
+  expect(mapSubmission(row()).unitIds).toEqual(['clay-lesson-build-a-claygent'])
+  expect(mapSubmission(row({ unit_ids: [] })).unitIds).toEqual(['clay-lesson-build-a-claygent'])
+})
+
+test('mapSubmission drops Clay app links (D7)', () => {
+  for (const url of [
+    'https://app.clay.com/workspaces/123/tables/t_abc',
+    'https://APP.CLAY.COM/workspaces/1',
+    'https://clay.com/shared/x',
+    'https://share.clay.com/abc',
+  ]) {
+    expect(mapSubmission(row({ artifact_url: url })).artifactUrl).toBeNull()
+  }
+})
+
+test('mapSubmission keeps public links: Clay University, GitHub, Notion', () => {
+  for (const url of [
+    'https://university.clay.com/lessons/build-a-claygent',
+    'https://github.com/x/y',
+    'https://www.notion.so/page-123',
+  ]) {
+    expect(mapSubmission(row({ artifact_url: url })).artifactUrl).toBe(url)
+  }
+})
+
+test('mapSubmission drops unparseable or non-http artifact URLs', () => {
+  expect(mapSubmission(row({ artifact_url: 'not a url' })).artifactUrl).toBeNull()
+  expect(mapSubmission(row({ artifact_url: 'javascript:alert(1)' })).artifactUrl).toBeNull()
+})

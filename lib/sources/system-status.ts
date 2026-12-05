@@ -5,8 +5,8 @@ import { getPublicCommits, type PublicCommit } from './github'
 import { getPublicRoadmap, type PublicRoadmapSummary } from './linear'
 import { getPublicSpineStats, type PublicSpineStats } from './spine'
 import { getPublicTopicIntelligence } from './topic-intelligence'
-import { getPublicUniversity } from './learning'
-import { toProgressMap, computeInsights } from '../university-view'
+import { getPublicPortfolio } from './learning'
+import { toProgressMap, portfolioInsights } from '../portfolio-view'
 
 /**
  * Node status is a first-class HONESTY TAXONOMY, enforced here in the data layer, not in
@@ -35,7 +35,8 @@ export interface StatusParts {
   commits: PublicCommit[]
   roadmap: PublicRoadmapSummary
   linearConfigured: boolean
-  university: { pctProgress: number; publicSubmissions: number; subtasksTotal: number } | null
+  /** GTM Portfolio (G-04). Completion + published counts only — never pace. */
+  university: { lessonsDone: number; lessonsTotal: number; published: number; coursesTotal: number } | null
   spine: PublicSpineStats
   topic: { themes: number; intersections: number } | null
   deploy: { env: string | null; sha: string | null }
@@ -64,10 +65,10 @@ export function buildStatusMap(p: StatusParts): StatusMap {
         ? liveState(`${p.roadmap.counts.in_progress} in flight · ${p.roadmap.total} tracked`)
         : INSTRUMENTING_STATE,
 
-    learning: p.university ? liveState(`${p.university.pctProgress}% complete`) : INSTRUMENTING_STATE,
+    learning: p.university ? liveState(`${p.university.lessonsDone}/${p.university.lessonsTotal} lessons`) : INSTRUMENTING_STATE,
 
     university: p.university
-      ? liveState(`${p.university.publicSubmissions} shared · ${p.university.subtasksTotal} units`)
+      ? liveState(`${p.university.published} published · ${p.university.coursesTotal} courses`)
       : INSTRUMENTING_STATE,
 
     // Topic intelligence is the richest live read from the spine — prefer it. Falls back to raw
@@ -106,7 +107,7 @@ export async function getSystemStatus(): Promise<SystemStatus> {
     getPublicRoadmap(),
     getPublicSpineStats(),
     getPublicTopicIntelligence(),
-    getPublicUniversity(),
+    getPublicPortfolio(),
   ])
 
   // Live only when real rows came back; a keyed-but-empty read stays honest (instrumenting).
@@ -118,11 +119,12 @@ export async function getSystemStatus(): Promise<SystemStatus> {
   const university =
     uni.progress.length > 0
       ? (() => {
-          const insights = computeInsights(toProgressMap(uni.progress), uni.submissions.length)
+          const i = portfolioInsights(toProgressMap(uni.progress), uni.submissions.length)
           return {
-            pctProgress: insights.pctProgress,
-            publicSubmissions: insights.publicSubmissions,
-            subtasksTotal: insights.subtasksTotal,
+            lessonsDone: i.lessonsDone,
+            lessonsTotal: i.lessonsTotal,
+            published: i.published,
+            coursesTotal: i.coursesTotal,
           }
         })()
       : null

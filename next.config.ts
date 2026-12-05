@@ -10,6 +10,14 @@ const nextConfig: NextConfig = {
   // workspace-root warning and stays correct in Vercel's apps/dashboard build context.
   outputFileTracingRoot: here,
   // Public surfaces render via ISR; revalidation is set per-fetch in lib/sources/*.
+
+  // G-04 (GTM-35): GTM University → GTM Portfolio. Permanent, so old links and search results follow.
+  async redirects() {
+    return [
+      { source: '/university', destination: '/portfolio', permanent: true },
+      { source: '/cockpit/university', destination: '/cockpit/portfolio', permanent: true },
+    ]
+  },
 }
 
 export default nextConfig
