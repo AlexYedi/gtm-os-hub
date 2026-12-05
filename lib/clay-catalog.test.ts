@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { CATALOG_VERIFIED_ON, CLAY_CERT_TRACKS, CLAY_COURSES } from '../content/clay/catalog'
+import { CATALOG_VERIFIED_ON, CERT_CRITERIA, CLAY_CERT_TRACKS, CLAY_COURSES } from '../content/clay/catalog'
 import {
   assertUniqueClayIds,
   clayTotals,
@@ -14,11 +14,11 @@ import { buildClayUpsertSql } from '../scripts/sync-curriculum'
 
 const rows = flattenClayCatalog()
 
-test('catalog size matches the 5 Dec snapshot: 17 courses, 172 lessons, 3×3 cert steps', () => {
-  expect(clayTotals()).toEqual({ courses: 17, lessons: 172, certTracks: 3, certSteps: 9 })
+test('catalog size matches the 5 Dec snapshot: 17 courses, 172 lessons, 3×4 cert steps', () => {
+  expect(clayTotals()).toEqual({ courses: 17, lessons: 172, certTracks: 3, certSteps: 12 })
   expect(rows.filter((r) => r.unit_type === 'course')).toHaveLength(17)
   expect(rows.filter((r) => r.unit_type === 'lesson')).toHaveLength(172)
-  expect(rows.filter((r) => r.unit_type === 'cert_step')).toHaveLength(9)
+  expect(rows.filter((r) => r.unit_type === 'cert_step')).toHaveLength(12)
 })
 
 test('unit_ids are unique and every one is clay-prefixed', () => {
@@ -66,8 +66,20 @@ test('unitless "(n)" durations are flagged, stated ones are not', () => {
   expect(intro?.minutes_stated_unit).toBe(true)
 })
 
-test('certification requirements stay marked unverified', () => {
-  for (const t of CLAY_CERT_TRACKS) expect(t.requirementsVerified).toBe(false)
+test('cert tracks run Outbound → Inbound → Ads and share one set of pass bars', () => {
+  expect(CLAY_CERT_TRACKS.map((t) => t.id)).toEqual(['outbound', 'inbound', 'ads'])
+  expect(CERT_CRITERIA.build).toMatchObject({ pass: 23, outOf: 25 })
+  expect(CERT_CRITERIA.interview).toMatchObject({ pass: 22.5, outOf: 25 })
+  for (const t of CLAY_CERT_TRACKS) expect(t.steps).toBe(CLAY_CERT_TRACKS[0].steps)
+  const outbound = rows.find((r) => r.unit_id === 'clay-cert-outbound')
+  expect(outbound?.sort_order).toBe(0)
+})
+
+test('G-04 cert step ids still exist (unit_ids are immutable); brief is added first', () => {
+  for (const t of ['inbound', 'outbound', 'ads'])
+    for (const s of ['brief', 'build', 'submit', 'interview'])
+      expect(findClayUnit(`clay-cert-${t}-${s}`)?.unit_type).toBe('cert_step')
+  expect(CLAY_CERT_TRACKS[0].steps[0].id).toBe('brief')
 })
 
 test('courseOfLesson finds the owning course', () => {
