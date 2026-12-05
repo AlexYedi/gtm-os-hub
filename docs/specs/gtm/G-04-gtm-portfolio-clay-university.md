@@ -90,7 +90,8 @@ Edit or weaken `lib/public-safety.ts` or the two safety test files (adding cases
 ## Gotchas
 - 🔴 **The egress scrubber does not catch prospect company or person names** unless they're in `PII_DENYLIST`. Clay builds hold real prospect data. Mitigation: the publish gate is default-off, the required confirmation is enforced server-side, and the Clay-app-URL drop (D7) applies. The human gate is the real control, and the spec says so in the cockpit copy.
 - 🔴 **Apply 0007 before deploying the code.** The public query selects `unit_ids`. Against an un-migrated DB the whole submissions read errors, and the page silently shows the empty state. Order: migration → sync SQL → merge.
-- ⚠️ **The Hub DB was unreachable on 5 Dec** (Supabase MCP: "Database is possibly not accessible"), the same symptom as the 13 Sep freeze (YED-165). Restart the project before applying. The constraint name and the live row counts are unverified until then.
+- 🔴 **The Hub DB has been down since the 4 Dec health-check run.** `supabase-health.yml` failed on 4 Dec (HTTP 000 on Auth and REST) after daily passes. On 5 Dec its hostname returns **NXDOMAIN** on public DNS, and the REST API (service-role key from `.env.local`) can't connect. This is unlike the 13 Sep freeze (504s), so a paused or removed project is likelier. Check the Supabase dashboard before anything is applied. The constraint name and the live row counts are unverified until it's back.
+- ⚠️ **How to verify the Hub:** the Supabase MCP connector points at another project, so the Hub is reached only through its REST API, using `SUPABASE_SERVICE_ROLE_KEY`. REST exposes only `public` (the `v_public_*` views and `uni_*` RPCs), not `learning` or `pg_catalog`. So the constraint-name check and the 0007/sync apply happen in the SQL editor, as with 0006.
 - ⚠️ **The old `v_forecast` becomes meaningless** once Clay lessons are done (null complexity). The cockpit stops reading it. The view stays, unused.
 - ⚠️ **"(n)" durations are assumed to be minutes.** They're flagged per lesson, and the pace panel says so.
 - ⚠️ The open worktree `feat/system-map-spine-counts` touches `content/system-map.ts`. D10 limits this PR to label/blurb lines.
@@ -110,6 +111,7 @@ Edit or weaken `lib/public-safety.ts` or the two safety test files (adding cases
 ## Open items (Alex)
 - Certification requirements, rubric, cost and format, from the logged-in portal. The catalog marks them unverified until then.
 - D10 Live Pursuit → YED-585 (Job-Search Engine). Its content stays retired here.
-- Close GTM-3 and GTM-29 as superseded by GTM-35. Close GTM-11 as decided (D9).
+- Close GTM-11 as decided (D9). GTM-3 (Done) and GTM-29 (Canceled) were already closed on 5 Dec.
+- Bring the Hub DB back (GTM-36) before 0007 is applied.
 
 **Done when:** the gate passes; `/portfolio` renders 17 courses and 3 tracks with the empty state on a fresh DB; the redirects work; a published test artifact linked to two lessons renders with both tags and with no Clay app URL; 0007 and the sync SQL are ready to paste; the PR title carries G-04.
