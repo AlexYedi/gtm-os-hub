@@ -85,7 +85,10 @@ constraints for any future data work here:
   Clay course and certification titles, identifiers and links, progress, and Alex's own output.
 - **The home-grown GTM University curriculum is retired in place.** Keep its rows, migrations and
   `unit_id` slugs, and keep the existing plumbing (timer, progress, publish-gated submissions).
-  No destructive migrations.
+  No destructive migrations. **Exception (GTM-38):** units Alex promotes into the "Going Deeper"
+  modules (4–7) are un-retired and render again, under their original ids. New Going Deeper units
+  (e.g. `m7-…`) are Alex's own build briefs, not Clay coursework. The modules are shown after the
+  certifications but never locked.
 - Portfolio artifacts can hold real prospect data from Clay builds. Everything published goes
   through the existing PII egress guard (rules in AGENTS.md).
 Rationale + decision records live in the private Empire pipeline repo → `docs/adr/`.
