@@ -102,3 +102,12 @@ test('the cockpit form accepts post-Clay units and still rejects units outside t
   expect(parseArtifactForm(fd(['m5-pipeline-forecast'])).ok).toBe(true)
   expect(parseArtifactForm(fd(['d3-act-pipeline-agent'])).ok).toBe(false)
 })
+
+test('D10 split: the 9 Hub D10 ids are each a unit in the plan or folded into one', () => {
+  const { HUB_D10_IDS, FOLDED_INTO } = require('../content/deeper/modules')
+  expect(HUB_D10_IDS).toHaveLength(9)
+  for (const id of HUB_D10_IDS) {
+    const folded = FOLDED_INTO[id]
+    expect(findDeeperUnit(id) ?? (folded ? findDeeperUnit(folded) : undefined)).toBeDefined()
+  }
+})

@@ -124,3 +124,18 @@ export const ROLE_LABEL: Record<RoleTag, string> = {
   'fc-ae': 'full-cycle AE',
   'growth-am': 'growth AM',
 }
+
+/**
+ * D10 split (YED-585, Alex 6 Dec): these 9 D10 units STAY in the Hub and must keep resolving in the public
+ * views. Every other D10 unit moves to the job-search system (nothing is deleted). Eight are units above;
+ * the ones in FOLDED_INTO live inside another unit's brief and keep their row as-is.
+ */
+export const HUB_D10_IDS = [
+  'd10-cr-discovery', 'd10-cr-demo', 'd10-cr-deal-walkthrough', 'd10-cr-ai-fluency',
+  'd10-cr-qbr', 'd10-cr-renewal-save', 'd10-cr-book-review', 'd10-th-signal-precision', 'd10-th-inbound-funnel',
+] as const
+/** Units whose work is folded into another unit (Alex 6 Dec: "stay folded into the M4 units"). */
+export const FOLDED_INTO: Record<string, string> = {
+  'd10-th-inbound-funnel': 'm7-plg-usage-queue',
+  'd3-act-warm-crm': 'd3-sde-explainable',
+}
