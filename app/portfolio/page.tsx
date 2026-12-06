@@ -4,6 +4,7 @@ import { artifactViews, certViews, courseViews, deeperViews, portfolioInsights, 
 import { CERTIFICATIONS_URL } from '@/lib/clay-catalog'
 import { CATALOG_VERIFIED_ON, CERT_CRITERIA, CLAY_UNIVERSITY_URL } from '@/content/clay/catalog'
 import { ProgressMeter, StatCard } from '@/components/portfolio/ui'
+import { ROLE_LABEL, SYNTHETIC_WORLD_NOTE } from '@/content/deeper/modules'
 
 // ISR — render never blocks on the database.
 export const revalidate = 900
@@ -63,7 +64,7 @@ export default async function PortfolioPage() {
           <StatCard label="Lessons" value={`${insights.lessonsDone}/${insights.lessonsTotal}`} sub="done" />
           <StatCard label="Courses" value={`${insights.coursesComplete}/${insights.coursesTotal}`} sub="complete" />
           <StatCard label="Certification" value={`${insights.certStepsDone}/${insights.certStepsTotal}`} sub="steps done" />
-          <StatCard label="Going deeper" value={`${insights.deeperDone}/${insights.deeperTotal}`} sub="core units" />
+          <StatCard label="Going deeper" value={`${insights.deeperDone}/${insights.deeperTotal}`} sub="units, M4–M8" />
           <StatCard label="Published" value={`${insights.published}`} sub="artifacts" />
         </div>
       </section>
@@ -188,11 +189,13 @@ export default async function PortfolioPage() {
       <section className="mt-12">
         <div className="mb-1 flex items-baseline justify-between">
           <h2 className="text-lg font-semibold">Going deeper</h2>
-          <span className="font-mono text-xs text-ink-soft">modules 4–7 · my own builds</span>
+          <span className="font-mono text-xs text-ink-soft">modules 4–8 · my own work</span>
         </div>
         <p className="mb-4 max-w-prose text-sm text-ink-muted">
-          After the certifications: the work Clay&rsquo;s courses don&rsquo;t cover. These are my own briefs, not Clay coursework.
+          Clay teaches the platform. These modules go further: the real AE and growth-AM motions, how the modern stack changes
+          them, and the systems work that makes them trustworthy. They are my own work, not Clay coursework.
         </p>
+        <p className="mb-4 max-w-prose font-mono text-[11px] text-ink-soft">{SYNTHETIC_WORLD_NOTE}</p>
         <div className="space-y-3">
           {deeper.map((m) => (
             <div key={m.slug} className="rounded-lg border border-edge bg-surface p-4">
@@ -218,7 +221,8 @@ export default async function PortfolioPage() {
                       {u.title}
                       {u.done ? <span className="sr-only"> (done)</span> : null}
                       <span className="ml-2 font-mono text-[10px] text-ink-soft">
-                        {u.archetype === 'both' ? 'any AE role' : `${u.archetype} AE`}
+                        {u.mode}
+                        {u.roles.length ? ` · ${u.roles.map((r) => ROLE_LABEL[r]).join(', ')}` : ' · every path'}
                         {u.optional ? ' · optional' : ''}
                         {u.needsData ? ' · needs real data' : ''}
                       </span>

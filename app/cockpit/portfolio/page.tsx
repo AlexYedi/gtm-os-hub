@@ -14,8 +14,8 @@ import {
   CERTIFICATIONS_URL,
 } from '@/lib/clay-catalog'
 import { ARTIFACT_KINDS } from '@/lib/portfolio-artifact'
-import { DEEPER_MODULES, type DeeperModule } from '@/content/deeper/modules'
-import { deeperUnitLabel, findDeeperUnit, findModule } from '@/lib/deeper'
+import { DEEPER_MODULES, ROLE_LABEL, SYNTHETIC_WORLD_NOTE, type DeeperModule } from '@/content/deeper/modules'
+import { deeperUnitLabel, findDeeperUnit, findModule, modulePoints } from '@/lib/deeper'
 import {
   startTimerAction,
   stopTimerAction,
@@ -262,7 +262,7 @@ export default async function CockpitPortfolio({
                       {u.optional ? <span className="font-mono text-[10px] text-ink-soft">optional</span> : null}
                     </label>
                   ))}
-                  {[...(deeperModule.clayUnitIds?.required ?? []), ...(deeperModule.clayUnitIds?.optional ?? [])].map((id) => {
+                  {deeperModule.units.flatMap((u) => u.clayUnitIds ?? []).map((id) => {
                     const cu = findClayUnit(id)
                     return cu ? (
                       <label key={id} className="flex items-center gap-2 pl-4 text-ink-muted">
@@ -409,7 +409,6 @@ function FormButton({
   )
 }
 
-const ARCHETYPE_LABEL = { 'high-velocity': 'high-velocity AE', 'full-cycle': 'full-cycle AE', both: 'both AE roles' } as const
 
 function DeeperSection({
   module: m,
@@ -422,20 +421,20 @@ function DeeperSection({
   hoursFor: (id: string) => number
   runningId: string | null
 }) {
-  const clayLinks = [
-    ...(m.clayUnitIds?.required ?? []).map((id) => ({ id, required: true })),
-    ...(m.clayUnitIds?.optional ?? []).map((id) => ({ id, required: false })),
-  ]
+  const clayLinks = m.units.flatMap((u) => (u.clayUnitIds ?? []).map((id) => ({ id, required: true })))
   return (
     <>
       <div className="mb-1 flex items-baseline justify-between gap-3">
         <h2 className="text-lg font-semibold">
           Module {m.number} · {m.title}
         </h2>
-        <span className="shrink-0 font-mono text-[11px] text-ink-soft">your build briefs</span>
+        <span className="shrink-0 font-mono text-[11px] text-ink-soft">{modulePoints(m)} pts</span>
       </div>
       <p className="mb-2 text-sm text-ink-muted">{m.summary}</p>
-      {m.note ? <p className="mb-3 text-xs text-ink-soft">{m.note}</p> : null}
+      <p className="mb-3 font-mono text-[11px] text-ink-soft">{SYNTHETIC_WORLD_NOTE}</p>
+      <p className="mb-3 font-mono text-[11px] text-ink-soft">
+        Live units: record attempt 1, take one coaching note, redo the weak segment. Rehearse with AI off where the loop bans it.
+      </p>
       {clayLinks.length ? (
         <p className="mb-3 font-mono text-[11px] text-ink-soft">
           Uses Clay:{' '}
@@ -461,7 +460,7 @@ function DeeperSection({
             title={u.title}
             meta={[
               u.produces,
-              `c${u.complexity} · ${ARCHETYPE_LABEL[u.archetype]}${u.optional ? ' · optional' : ''}${u.needsData ? ` · ${u.needsData}` : ''}`,
+              `c${u.complexity} · ${u.mode} · ${u.roles.length ? u.roles.map((r) => ROLE_LABEL[r]).join(', ') : 'every path'}${u.core ? ' · core' : ''}${u.optional ? ' · optional' : ''}${u.needsData ? ` · ${u.needsData}` : ''}`,
               `${STATUS_LABEL[statusFor(u.id)]} · ${hoursFor(u.id)}h logged`,
             ].join(' — ')}
             status={statusFor(u.id)}

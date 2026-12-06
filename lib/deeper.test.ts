@@ -3,77 +3,95 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { DEEPER_MODULES } from '../content/deeper/modules'
 import { findClayUnit, isClayUnit } from './clay-catalog'
-import { findDeeperUnit, isPortfolioUnit, newIds, promotedIds } from './deeper'
+import { corePoints, findDeeperUnit, isPortfolioUnit, modulePoints, newIds, promotedIds, rolePathPoints } from './deeper'
 import { artifactViews, deeperViews, portfolioInsights, toProgressMap } from './portfolio-view'
 import { parseArtifactForm } from './portfolio-artifact'
 import { mapProgress, mapSubmission } from './sources/learning'
 
-// G-05 (GTM-38): Going Deeper modules 4–7. Display order only; nothing is locked.
+// G-05 (GTM-38): post-Clay modules 4–8, final structure (Alex, 6 Dec 2026). Display order only; nothing locked.
 
 const all = DEEPER_MODULES.flatMap((m) => m.units)
+const mod = (n: number) => DEEPER_MODULES.find((m) => m.number === n)!
 
-test('four modules, numbered 4–7, in order', () => {
-  expect(DEEPER_MODULES.map((m) => m.number)).toEqual([4, 5, 6, 7])
+test('modules 4–8 in order, with the agreed titles', () => {
+  expect(DEEPER_MODULES.map((m) => m.number)).toEqual([4, 5, 6, 7, 8])
+  expect(mod(8).title).toBe('Stack depth')
 })
 
-test('unit ids are unique, never clay-prefixed, and resolve', () => {
+test('points match the plan: M4 6, M5 23, M6 8, M7 11 (48), M8 24, program 72', () => {
+  expect([4, 5, 6, 7, 8].map((n) => modulePoints(mod(n)))).toEqual([6, 23, 8, 11, 24])
+  expect(DEEPER_MODULES.reduce((n, m) => n + modulePoints(m), 0)).toBe(72)
+})
+
+test('role paths: HV 24, FC 28, growth AM 45; shared core 19', () => {
+  expect(rolePathPoints('hv-ae')).toBe(24)
+  expect(rolePathPoints('fc-ae')).toBe(28)
+  expect(rolePathPoints('growth-am')).toBe(45)
+  expect(corePoints()).toBe(19)
+})
+
+test('M8 is mandatory for everyone, in priority order, with the two data-dependent units required', () => {
+  expect(mod(8).units.map((u) => u.id)).toEqual([
+    'd9-tc-design-doc', 'd5-eval-harness', 'd5-ov-gates', 'd10-th-signal-precision',
+    'd4-exp-ab-design', 'd4-exp-causal', 'd3-sde-closed-won-icp',
+  ])
+  for (const u of mod(8).units) expect(u.optional).toBeUndefined()
+  expect(mod(8).units.filter((u) => u.needsData).map((u) => u.id)).toEqual(['d4-exp-causal', 'd3-sde-closed-won-icp'])
+})
+
+test('exactly 4 build units in M4–M7; everything else there is live', () => {
+  const builds = DEEPER_MODULES.filter((m) => m.number < 8).flatMap((m) => m.units).filter((u) => u.mode === 'build')
+  expect(builds.map((u) => u.id).sort()).toEqual(['d3-sde-explainable', 'd3-sde-identity', 'd7-health', 'm7-plg-usage-queue'])
+})
+
+test('ids unique, never clay-prefixed, resolvable; win/loss is the only optional unit', () => {
   expect(new Set(all.map((u) => u.id)).size).toBe(all.length)
   for (const u of all) {
     expect(isClayUnit(u.id)).toBe(false)
-    expect(findDeeperUnit(u.id)?.unit).toBe(u)
     expect(isPortfolioUnit(u.id)).toBe(true)
   }
+  expect(all.filter((u) => u.optional).map((u) => u.id)).toEqual(['d7-winloss'])
 })
 
-test('the panel set: 16 core units, 4 optional, 2 new; pipeline agent is optional in Module 7', () => {
-  expect(all.filter((u) => !u.optional)).toHaveLength(16)
-  expect(all.filter((u) => u.optional)).toHaveLength(4)
-  expect(newIds()).toEqual(['m7-plg-usage-queue', 'm7-plg-user-to-buyer'])
-  const pa = findDeeperUnit('d3-act-pipeline-agent')
-  expect(pa?.module.number).toBe(7)
-  expect(pa?.unit.optional).toBe(true)
-  expect(pa?.unit.archetype).toBe('high-velocity')
-  expect(findDeeperUnit('d3-act-warm-crm')?.module.number).toBe(4)
-  expect(findDeeperUnit('d3-sde-identity')).toBeUndefined() // cut by the panel
+test('interview-prep units stay out (they move with D10 to the job-search system)', () => {
+  for (const id of ['d10-cr-number', 'd10-cr-why-commercial', 'd10-cl-90day', 'd10-rd-commercial']) {
+    expect(findDeeperUnit(id)).toBeUndefined()
+  }
 })
 
 test('migration 0008 un-retires exactly the promoted ids and inserts exactly the new ones', () => {
   const sql = readFileSync(join(import.meta.dir, '..', 'supabase', 'migrations', '0008_going_deeper.sql'), 'utf8')
   const update = sql.slice(sql.indexOf('update learning.curriculum_unit'), sql.indexOf('insert into'))
-  const updated = [...update.matchAll(/'([a-z0-9-]+)'/g)].map((m) => m[1]).filter((id) => id !== 'null')
+  const updated = [...update.matchAll(/'([a-z0-9-]+)'/g)].map((m) => m[1])
   expect(updated.sort()).toEqual(promotedIds().sort())
+  expect(newIds().sort()).toEqual(['m5-commercial-close', 'm5-pipeline-forecast', 'm7-plg-usage-queue', 'm7-plg-user-to-buyer'])
   for (const id of newIds()) expect(sql).toContain(`('${id}'`)
 })
 
-test('Module 7 Clay links resolve to real catalog units', () => {
-  const m7 = DEEPER_MODULES.find((m) => m.number === 7)!
-  for (const id of [...m7.clayUnitIds!.required, ...m7.clayUnitIds!.optional]) expect(findClayUnit(id)).toBeDefined()
+test('Clay links on post-Clay units resolve to real catalog units', () => {
+  for (const id of all.flatMap((u) => u.clayUnitIds ?? [])) expect(findClayUnit(id)).toBeDefined()
 })
 
-test('fresh DB: 0/16 core, every unit visible (no locking), optional excluded from totals', () => {
-  const views = deeperViews(toProgressMap([]))
-  expect(views.reduce((n, m) => n + m.units.length, 0)).toBe(20)
-  expect(portfolioInsights(toProgressMap([]), 0)).toMatchObject({ deeperDone: 0, deeperTotal: 16 })
-  const pm = toProgressMap([
-    mapProgress({ unit_id: 'd3-act-pipeline-agent', level: 'subtask', subtasks_total: 1, subtasks_done: 1, pct_done: 100 }),
-    mapProgress({ unit_id: 'd7-msp', level: 'subtask', subtasks_total: 1, subtasks_done: 1, pct_done: 100 }),
-  ])
-  // Module 7 work can be done before any Clay progress — and optional work doesn't inflate the total.
-  expect(portfolioInsights(pm, 0)).toMatchObject({ deeperDone: 1, deeperTotal: 16, lessonsDone: 0 })
+test('nothing locked: post-Clay progress counts with zero Clay progress; optional excluded from totals', () => {
+  expect(deeperViews(toProgressMap([])).reduce((n, m) => n + m.units.length, 0)).toBe(all.length)
+  expect(portfolioInsights(toProgressMap([]), 0)).toMatchObject({ deeperDone: 0, deeperTotal: all.length - 1 })
+  const leaf = (unit_id: string) => mapProgress({ unit_id, level: 'subtask', subtasks_total: 1, subtasks_done: 1, pct_done: 100 })
+  const pm = toProgressMap([leaf('d5-eval-harness'), leaf('d7-winloss')])
+  expect(portfolioInsights(pm, 0)).toMatchObject({ deeperDone: 1, lessonsDone: 0 })
 })
 
-test('an artifact linked to a promoted unit is tagged with its module, not "earlier curriculum"', () => {
+test('an artifact on a promoted unit is tagged by module, not "earlier curriculum"', () => {
   const [view] = artifactViews([
     mapSubmission({
       unit_id: 'd7-msp', unit_ids: ['d7-msp', 'clay-course-crm-enrichment'], kind: 'writeup',
-      title: 'Mutual plan', public_summary: 'x', artifact_url: null, submitted_on: '2026-12-06',
+      title: 'Success plan', public_summary: 'x', artifact_url: null, submitted_on: '2026-12-06',
     }),
   ])
   expect(view.earlierCurriculum).toBe(false)
-  expect(view.tags.map((t) => t.label)).toEqual(['Module 7 · Expansion discovery and mutual plan', 'CRM Enrichment'])
+  expect(view.tags.map((t) => t.label)).toEqual(['Module 6 · Handoff and success plan', 'CRM Enrichment'])
 })
 
-test('the cockpit form accepts Going Deeper units; still rejects retired v1 units', () => {
+test('the cockpit form accepts post-Clay units and still rejects units outside the plan', () => {
   const fd = (ids: string[]) => {
     const f = new FormData()
     for (const id of ids) f.append('unitIds', id)
@@ -81,6 +99,6 @@ test('the cockpit form accepts Going Deeper units; still rejects retired v1 unit
     f.append('title', 'x')
     return f
   }
-  expect(parseArtifactForm(fd(['m7-plg-usage-queue'])).ok).toBe(true)
-  expect(parseArtifactForm(fd(['d3-sde-identity'])).ok).toBe(false)
+  expect(parseArtifactForm(fd(['m5-pipeline-forecast'])).ok).toBe(true)
+  expect(parseArtifactForm(fd(['d3-act-pipeline-agent'])).ok).toBe(false)
 })

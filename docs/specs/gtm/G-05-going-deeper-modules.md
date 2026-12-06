@@ -1,32 +1,39 @@
-# G-05 · Going Deeper modules 4–7 (GTM)
+# G-05 · Post-Clay modules 4–8 (GTM)
 
-**Linear:** GTM-38 · **Decisions:** Alex on GTM-35 (5 Dec 2026; panel review by Claude, Gemini and Codex), plus GTM-38 (sequencing, pipeline agent)
+**Linear:** GTM-38 · **Source:** Alex's final structure, 6 Dec 2026 (GTM-35 comments: the role-motion synthesis, and the "systems units are mandatory, M8 Stack depth" decision)
 
 ## Product
-After the three Clay certifications, four themed modules of **Alex's own build briefs** cover what Clay's courses don't.
-Clay stays the focus and is listed first. **Nothing is locked:** any module can be opened and worked on in parallel with Clay.
+Clay teaches the platform (Modules 1–3). The Hub keeps what goes further: the real AE and growth-AM motions, in lifecycle order, and how the modern stack changes them. M8 adds the systems work.
+These are Alex's own work, not Clay coursework. They're **listed after Clay, and M8 after M4–M7, but nothing is locked**: any module can be worked on in parallel.
 
-| Module | Core units | Optional |
+| Module | Units (c = complexity) | Points |
 |---|---|---|
-| 4 · Targeting and signal quality | `d3-sde-explainable`, `d10-th-signal-precision`, `d3-act-warm-crm`, `d3-sde-closed-won-icp` (needs data) | — |
-| 5 · Measurement and the commercial case | `d2-am-roi-model`, `d4-exp-ab-design`, `d10-th-inbound-funnel`, `d4-exp-causal` (needs data) | — |
-| 6 · Trustworthy AI in GTM | `d5-eval-harness`, `d5-ov-gates`, `d9-tc-design-doc` | — |
-| 7 · Account Expansion & Product-Led Sales | `d7-health`, **`m7-plg-usage-queue`** (new), **`m7-plg-user-to-buyer`** (new), `d7-msp`, `d10-cr-qbr` | `d3-act-pipeline-agent`, `d10-cr-renewal-save`, `d1-deal-memo`, `d10-cr-book-review` |
+| 4 · Source and prioritize pipeline | `d3-sde-explainable` c3 build · `m7-plg-usage-queue` c3 build (new) | 6 |
+| 5 · Discover, win and forecast | `d10-cr-discovery` c3 · `d10-cr-demo` c3 · `d2-am-roi-model` c3 · `d1-deal-memo` c4 · `m5-commercial-close` c3 (new) · `d10-cr-deal-walkthrough` c2 · `m5-pipeline-forecast` c3 (new) · `d10-cr-ai-fluency` c2 | 23 |
+| 6 · Activate and open expansion | `d7-msp` c2 · `d3-sde-identity` c4 build · `m7-plg-user-to-buyer` c2 (new) | 8 |
+| 7 · Run and grow a named book | `d7-health` c3 build · `d10-cr-qbr` c3 · `d10-cr-renewal-save` c3 · `d10-cr-book-review` c2 · *optional:* `d7-winloss` c2 | 11 |
+| 8 · Stack depth (mandatory, in priority order) | `d9-tc-design-doc` c2 · `d5-eval-harness` c4 · `d5-ov-gates` c3 · `d10-th-signal-precision` c4 · `d4-exp-ab-design` c3 · `d4-exp-causal` c4 (needs data) · `d3-sde-closed-won-icp` c4 (needs data) | 24 |
 
-16 core units and 4 optional. Module 7 links the Clay lessons it uses (HG Insights "Mapping Company Relationships and Ownership" and CRM Enrichment are required; "Forecasting with Parent Company Data" and Clay MCP for Reps are optional).
+M4–M7 total 48 points, and the full program 72. Role paths across M4–M7: high-velocity AE 24, full-cycle AE 28, growth AM 45. The shared core is 19 (discovery, demo, business case, close, forecast, deal walkthrough, AI fluency). M8 is mandatory for every path and sits outside the path totals.
+
+## Schema (per unit, in `content/deeper/modules.ts`)
+- **Module number and order.** Order is the array order, used for display only.
+- **Mode:** `live` (record attempt 1, take one coaching note, redo the weak segment) or `build` (a real artifact). There are only 4 builds in M4–M7.
+- **Role tags:** `hv-ae`, `fc-ae`, `growth-am`. M8 units have none: they apply to everyone.
+- Also: a `core` flag, an `optional` flag, a `needsData` note, and Clay lesson links (linked, never mirrored).
+- Old ids keep their complexity ratings unchanged.
 
 ## Decisions
 | # | Decision | Why |
 |---|---|---|
-| E1 | **Membership and order live in code** (`content/deeper/modules.ts`), like the old path stages. No reparenting in the DB. | Old units keep their rows and parents untouched. The order is for display only. |
-| E2 | **Promoted units keep their original ids.** Migration `0008` only clears `retired_at` on the 18 promoted ids and inserts the 2 new `m7-` rows (subtask level, no parent). | Immutable ids (AGENTS.md rule 7). The CLAUDE.md exception is from GTM-38. |
-| E3 | **Titles and briefs are written fresh** in the module file, not read from `content/curriculum`. | The d10 ids keep resolving after d10 moves out (YED-585). |
-| E4 | **Never lock.** No unlock gates, no disabled controls. The cockpit picker lists courses 1–17, then M4–M7. | Alex, GTM-38. |
-| E5 | **AE archetype tag per unit** (high-velocity, full-cycle or both). It's shown on both pages; a filter UI is deferred. | GTM-35 archetypes comment. Tags follow the panel's coverage map. Where the panel didn't say, the default is "both". |
-| E6 | **Public = completion only**, as in G-04: a "Going deeper x/16 core" stat and a done marker per unit. No time. | G-04 D9. |
+| E1 | **Membership and order live in code.** No reparenting in the DB. | Original rows stay unchanged apart from `retired_at`. |
+| E2 | **Migration 0008 is data only:** it clears `retired_at` on the 21 ids in the plan and inserts the 4 new ids (`m5-commercial-close`, `m5-pipeline-forecast`, `m7-plg-usage-queue`, `m7-plg-user-to-buyer`). | Ids are immutable. The new ids need rows so time and progress can reference them. |
+| E3 | **Titles and briefs are written fresh** in the module file. | The d10 ids keep resolving after D10's job-search units move (YED-585). The interview-prep units (`d10-cr-number`, `d10-cr-why-commercial`, `d10-cl-90day`, `d10-rd-commercial`) are not in the Hub plan. |
+| E4 | **Never lock.** The cockpit picker lists courses 1–17, then M4–M8. | Alex, GTM-38. |
+| E5 | **Public = completion only:** a "Going deeper x/24" stat, plus per unit a done marker, mode, role tags and flags. The synthetic-world note appears wherever these units do. | G-04 D9 and rule 3: simulated numbers are labelled. |
 
 ## Deploy
-Paste `0008_going_deeper.sql` into the SQL editor (expect **18 | 2**), then merge. Either order is safe: before 0008, the new `m7-` units can't log time (FK), and everything else works.
+Paste `0008_going_deeper.sql` into the SQL editor (expect **21 | 4**), then merge. Before 0008, the four new ids can't log time.
 
 ## Out of scope
-An archetype filter on `/portfolio`, and certification self-score fields.
+A role-path filter on `/portfolio`, certification self-score fields, and the shared synthetic world itself (a content build, not Hub code).

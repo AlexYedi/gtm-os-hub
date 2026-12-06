@@ -11,7 +11,7 @@ import {
   lessonUnitId,
 } from './clay-catalog'
 import type { PublicProgress, PublicSubmission } from './sources/learning'
-import { DEEPER_MODULES, type AeArchetype, type DeeperModule } from '../content/deeper/modules'
+import { DEEPER_MODULES, type DeeperModule, type RoleTag, type UnitMode } from '../content/deeper/modules'
 import { deeperUnitLabel, findDeeperUnit } from './deeper'
 
 /**
@@ -46,7 +46,7 @@ export interface PortfolioInsights {
   coursesTotal: number
   certStepsDone: number
   certStepsTotal: number
-  /** Going Deeper core units (optional ones excluded). */
+  /** Post-Clay units M4–M8 (optional ones excluded). */
   deeperDone: number
   deeperTotal: number
   published: number
@@ -168,7 +168,8 @@ export interface DeeperUnitView {
   title: string
   produces: string
   complexity: number
-  archetype: AeArchetype
+  mode: UnitMode
+  roles: RoleTag[]
   optional: boolean
   needsData: string | null
   done: boolean
@@ -178,7 +179,6 @@ export interface DeeperModuleView {
   slug: DeeperModule['slug']
   title: string
   summary: string
-  note?: string
   units: DeeperUnitView[]
   /** Core (non-optional) units done / total. */
   done: number
@@ -192,7 +192,8 @@ export function deeperViews(pm: ProgressMap, modules: DeeperModule[] = DEEPER_MO
       title: u.title,
       produces: u.produces,
       complexity: u.complexity,
-      archetype: u.archetype,
+      mode: u.mode,
+      roles: u.roles,
       optional: !!u.optional,
       needsData: u.needsData ?? null,
       done: leafDone(pm, u.id),
@@ -203,7 +204,6 @@ export function deeperViews(pm: ProgressMap, modules: DeeperModule[] = DEEPER_MO
       slug: m.slug,
       title: m.title,
       summary: m.summary,
-      note: m.note,
       units,
       done: core.filter((u) => u.done).length,
       total: core.length,

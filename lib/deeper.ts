@@ -29,3 +29,14 @@ export const deeperUnitLabel = (r: DeeperRef) => `Module ${r.module.number} · $
 export const promotedIds = () => DEEPER_MODULES.flatMap((m) => m.units.filter((u) => !u.isNew).map((u) => u.id))
 /** New Going Deeper ids (inserted by migration 0008). */
 export const newIds = () => DEEPER_MODULES.flatMap((m) => m.units.filter((u) => u.isNew).map((u) => u.id))
+
+/** Points (complexity) on a role path across M4–M7, excluding optional units. M8 sits outside the paths. */
+export function rolePathPoints(role: import('../content/deeper/modules').RoleTag): number {
+  return DEEPER_MODULES.flatMap((m) => m.units)
+    .filter((u) => !u.optional && u.roles.includes(role))
+    .reduce((n, u) => n + u.complexity, 0)
+}
+export const corePoints = () =>
+  DEEPER_MODULES.flatMap((m) => m.units).filter((u) => u.core).reduce((n, u) => n + u.complexity, 0)
+export const modulePoints = (m: DeeperModule) =>
+  m.units.filter((u) => !u.optional).reduce((n, u) => n + u.complexity, 0)
