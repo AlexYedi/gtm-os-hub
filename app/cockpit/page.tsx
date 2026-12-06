@@ -58,6 +58,9 @@ export default async function Cockpit() {
           <Link href="/cockpit/portfolio" className="hover:text-ink">
             → GTM Portfolio
           </Link>
+          <Link href="/cockpit/fde" className="hover:text-ink">
+            → FDE Track
+          </Link>
           <Link href="/system" className="hover:text-ink">
             → public system map
           </Link>

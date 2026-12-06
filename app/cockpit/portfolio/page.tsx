@@ -1,7 +1,8 @@
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { isCockpitAuthed } from '@/lib/auth'
-import { getCockpitState, hasServiceKey } from '@/lib/sources/cockpit'
+import { getCockpitState, getUnitNotes, hasServiceKey, type UnitNote } from '@/lib/sources/cockpit'
+import { NoteBox } from '@/components/portfolio/notes'
 import { CERT_CRITERIA, CLAY_CERT_TRACKS, CLAY_COURSES } from '@/content/clay/catalog'
 import {
   certStepUnitId,
@@ -22,6 +23,7 @@ import {
   addManualTimeAction,
   setStatusAction,
   submitArtifactAction,
+  saveNoteAction,
 } from './actions'
 
 export const dynamic = 'force-dynamic'
@@ -60,6 +62,11 @@ export default async function CockpitPortfolio({
     CLAY_COURSES[0]
   const back = deeperModule ? `/cockpit/portfolio?module=${deeperModule.slug}` : `/cockpit/portfolio?course=${course.slug}`
 
+  const noteIds = deeperModule
+    ? deeperModule.units.map((u) => u.id)
+    : course.lessons.map((l) => lessonUnitId(l)).concat(CLAY_CERT_TRACKS.flatMap((t) => t.steps.map((s) => certStepUnitId(t, s.id))))
+  const notes = await getUnitNotes(noteIds)
+
   const running = state?.running ?? null
   const runningDeeper = running ? findDeeperUnit(running.unit_id) : undefined
   const runningUnit = running ? (runningDeeper ? { title: deeperUnitLabel(runningDeeper) } : findClayUnit(running.unit_id)) : null
@@ -72,6 +79,7 @@ export default async function CockpitPortfolio({
         <h1 className="mt-2 text-3xl font-bold">GTM Portfolio</h1>
         <nav className="mt-3 flex gap-3 font-mono text-xs text-ink-soft">
           <Link href="/portfolio" className="hover:text-ink">→ public view</Link>
+          <Link href="/cockpit/fde" className="hover:text-ink">→ FDE Track</Link>
           <Link href="/cockpit" className="hover:text-ink">→ cockpit</Link>
         </nav>
       </header>
@@ -173,6 +181,7 @@ export default async function CockpitPortfolio({
             statusFor={statusFor}
             hoursFor={hoursFor}
             runningId={running?.unit_id ?? null}
+            notesFor={(id) => notes[id] ?? []}
           />
         ) : (
         <>
@@ -195,6 +204,7 @@ export default async function CockpitPortfolio({
                 href={lessonUrl(l)}
                 status={statusFor(id)}
                 isRunning={running?.unit_id === id}
+                notes={notes[id]}
               />
             )
           })}
@@ -228,6 +238,7 @@ export default async function CockpitPortfolio({
                   meta={`${STATUS_LABEL[statusFor(id)]} · ${hoursFor(id)}h logged`}
                   status={statusFor(id)}
                   isRunning={running?.unit_id === id}
+                notes={notes[id]}
                 />
               )
             }),
@@ -322,6 +333,7 @@ function UnitRow({
   href,
   status,
   isRunning,
+  notes,
 }: {
   unitId: string
   title: string
@@ -329,6 +341,7 @@ function UnitRow({
   href?: string
   status: string
   isRunning: boolean
+  notes?: UnitNote[]
 }) {
   return (
     <li className="rounded-lg border border-edge bg-surface p-4">
@@ -375,6 +388,7 @@ function UnitRow({
           <FormButton action={setStatusAction} unitId={unitId} extra={{ status: 'in_progress' }} label="↺ Reopen" />
         )}
       </div>
+      <NoteBox unitId={unitId} notes={notes ?? []} action={saveNoteAction} />
     </li>
   )
 }
@@ -415,11 +429,13 @@ function DeeperSection({
   statusFor,
   hoursFor,
   runningId,
+  notesFor,
 }: {
   module: DeeperModule
   statusFor: (id: string) => string
   hoursFor: (id: string) => number
   runningId: string | null
+  notesFor: (id: string) => UnitNote[]
 }) {
   const clayLinks = m.units.flatMap((u) => (u.clayUnitIds ?? []).map((id) => ({ id, required: true })))
   return (
@@ -465,6 +481,7 @@ function DeeperSection({
             ].join(' — ')}
             status={statusFor(u.id)}
             isRunning={runningId === u.id}
+            notes={notesFor(u.id)}
           />
         ))}
       </ul>

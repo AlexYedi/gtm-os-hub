@@ -50,3 +50,22 @@ export async function getCockpitState(): Promise<CockpitState | null> {
   if (error) throw new Error(`uni_cockpit_state: ${error.message}`)
   return data as CockpitState
 }
+
+/** A private note (submission of kind 'note') as uni_unit_notes returns it. COCKPIT-ONLY. */
+export interface UnitNote {
+  unit_id: string
+  submission_id: string
+  title: string
+  body_md: string | null
+  submitted_at: string
+}
+
+/** Read private notes for the given units (cockpit only). Empty if the key is unset or 0009 isn't applied yet. */
+export async function getUnitNotes(unitIds: string[]): Promise<Record<string, UnitNote[]>> {
+  if (!hasServiceKey() || unitIds.length === 0) return {}
+  const { data, error } = await client().rpc('uni_unit_notes', { p_unit_ids: unitIds, p_limit: 500 })
+  if (error) return {} // before migration 0009 the function doesn't exist: render without notes
+  const out: Record<string, UnitNote[]> = {}
+  for (const n of (data as UnitNote[] | null) ?? []) (out[n.unit_id] ??= []).push(n)
+  return out
+}

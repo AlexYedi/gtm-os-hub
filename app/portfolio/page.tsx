@@ -51,6 +51,9 @@ export default async function PortfolioPage() {
             Signal
           </Link>
           <span className="rounded-md bg-surface px-3 py-1.5 font-medium text-ink shadow-sm">GTM Portfolio</span>
+          <Link href="/fde" className="rounded-md px-3 py-1.5 text-ink-soft hover:text-ink">
+            FDE Track
+          </Link>
         </nav>
       </header>
 
