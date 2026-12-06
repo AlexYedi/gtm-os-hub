@@ -81,8 +81,6 @@ constraints for any future data work here:
 - The learning plane (progress, time-on-task, portfolio artifacts) is the one place this Hub owns
   canonical state. It lives in the `learning` schema of the Hub's own Supabase project, separate
   from the MI graph.
-- **Clay University is the curriculum; this Hub never authors or mirrors coursework.** Store only
-  Clay course and certification titles, identifiers and links, progress, and Alex's own output.
 - **GTM University was re-scoped when Clay University's courses and certifications became the better
   foundation.** Clay teaches the platform (Modules 1–3). The Hub keeps what goes further, the real
   AE and growth-AM motions and how the modern stack changes them, as the post-Clay modules. The plan
