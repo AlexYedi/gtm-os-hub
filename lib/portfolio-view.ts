@@ -11,6 +11,8 @@ import {
   lessonUnitId,
 } from './clay-catalog'
 import type { PublicProgress, PublicSubmission } from './sources/learning'
+import { DEEPER_MODULES, type DeeperModule, type RoleTag, type UnitMode } from '../content/deeper/modules'
+import { deeperUnitLabel, findDeeperUnit } from './deeper'
 
 /**
  * Public view model for /portfolio (G-04). Completion and published artifacts only.
@@ -44,6 +46,9 @@ export interface PortfolioInsights {
   coursesTotal: number
   certStepsDone: number
   certStepsTotal: number
+  /** Post-Clay units M4–M8 (optional ones excluded). */
+  deeperDone: number
+  deeperTotal: number
   published: number
 }
 
@@ -108,6 +113,7 @@ export function portfolioInsights(pm: ProgressMap, published: number): Portfolio
   const totals = clayTotals()
   const courses = courseViews(pm)
   const certs = certViews(pm)
+  const deeper = deeperViews(pm)
   return {
     lessonsDone: courses.reduce((n, c) => n + c.done, 0),
     lessonsTotal: totals.lessons,
@@ -115,6 +121,8 @@ export function portfolioInsights(pm: ProgressMap, published: number): Portfolio
     coursesTotal: totals.courses,
     certStepsDone: certs.reduce((n, t) => n + t.done, 0),
     certStepsTotal: totals.certSteps,
+    deeperDone: deeper.reduce((n, m) => n + m.done, 0),
+    deeperTotal: deeper.reduce((n, m) => n + m.total, 0),
     published,
   }
 }
@@ -125,12 +133,14 @@ export interface ArtifactTag {
 }
 export interface ArtifactView extends PublicSubmission {
   tags: ArtifactTag[]
-  /** True when every linked unit is from the retired GTM University curriculum. */
+  /** True when every linked unit is from the retired GTM University curriculum (not promoted into Going Deeper). */
   earlierCurriculum: boolean
 }
 
 /** Human label for a linked unit: lesson → "Course · Lesson", course/cert → its title. */
 export function unitLabel(unitId: string): string | null {
+  const d = findDeeperUnit(unitId)
+  if (d) return deeperUnitLabel(d)
   const u = findClayUnit(unitId)
   if (!u) return null
   if (u.unit_type === 'lesson') {
@@ -147,6 +157,56 @@ export function artifactViews(subs: PublicSubmission[]): ArtifactView[] {
       const label = unitLabel(id)
       if (label) tags.push({ unitId: id, label })
     }
-    return { ...s, tags, earlierCurriculum: !s.unitIds.some(isClayUnit) }
+    return { ...s, tags, earlierCurriculum: !s.unitIds.some((id) => isClayUnit(id) || !!findDeeperUnit(id)) }
+  })
+}
+
+// ── Going Deeper (G-05) — completion only, display order only, nothing locked ──
+
+export interface DeeperUnitView {
+  unitId: string
+  title: string
+  produces: string
+  complexity: number
+  mode: UnitMode
+  roles: RoleTag[]
+  optional: boolean
+  needsData: string | null
+  done: boolean
+}
+export interface DeeperModuleView {
+  number: DeeperModule['number']
+  slug: DeeperModule['slug']
+  title: string
+  summary: string
+  units: DeeperUnitView[]
+  /** Core (non-optional) units done / total. */
+  done: number
+  total: number
+}
+
+export function deeperViews(pm: ProgressMap, modules: DeeperModule[] = DEEPER_MODULES): DeeperModuleView[] {
+  return modules.map((m) => {
+    const units = m.units.map((u) => ({
+      unitId: u.id,
+      title: u.title,
+      produces: u.produces,
+      complexity: u.complexity,
+      mode: u.mode,
+      roles: u.roles,
+      optional: !!u.optional,
+      needsData: u.needsData ?? null,
+      done: leafDone(pm, u.id),
+    }))
+    const core = units.filter((u) => !u.optional)
+    return {
+      number: m.number,
+      slug: m.slug,
+      title: m.title,
+      summary: m.summary,
+      units,
+      done: core.filter((u) => u.done).length,
+      total: core.length,
+    }
   })
 }

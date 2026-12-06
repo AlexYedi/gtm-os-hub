@@ -14,6 +14,8 @@ import {
   CERTIFICATIONS_URL,
 } from '@/lib/clay-catalog'
 import { ARTIFACT_KINDS } from '@/lib/portfolio-artifact'
+import { DEEPER_MODULES, ROLE_LABEL, SYNTHETIC_WORLD_NOTE, type DeeperModule } from '@/content/deeper/modules'
+import { deeperUnitLabel, findDeeperUnit, findModule, modulePoints } from '@/lib/deeper'
 import {
   startTimerAction,
   stopTimerAction,
@@ -39,7 +41,7 @@ const fmtMin = (m: number | null | undefined) =>
 export default async function CockpitPortfolio({
   searchParams,
 }: {
-  searchParams: Promise<{ course?: string; error?: string; saved?: string }>
+  searchParams: Promise<{ course?: string; module?: string; error?: string; saved?: string }>
 }) {
   if (!(await isCockpitAuthed())) redirect('/cockpit/login')
 
@@ -48,16 +50,19 @@ export default async function CockpitPortfolio({
   const hoursFor = (id: string) => state?.time_by_unit?.[id] ?? 0
   const statusFor = (id: string) => state?.status_by_unit?.[id]?.status ?? 'not_started'
 
-  // Working course = ?course=, else the first course with an unfinished lesson.
-  const { course: courseParam, error, saved } = await searchParams
+  // Working set: ?module= (Going Deeper) or ?course=, else the first course with an unfinished lesson.
+  // Order is guidance only: any course or module can be opened at any time (GTM-38: never lock).
+  const { course: courseParam, module: moduleParam, error, saved } = await searchParams
+  const deeperModule: DeeperModule | undefined = moduleParam ? findModule(moduleParam) : undefined
   const course =
     (courseParam ? findCourse(courseParam) : undefined) ??
     CLAY_COURSES.find((c) => c.lessons.some((l) => statusFor(lessonUnitId(l)) !== 'done')) ??
     CLAY_COURSES[0]
-  const back = `/cockpit/portfolio?course=${course.slug}`
+  const back = deeperModule ? `/cockpit/portfolio?module=${deeperModule.slug}` : `/cockpit/portfolio?course=${course.slug}`
 
   const running = state?.running ?? null
-  const runningUnit = running ? findClayUnit(running.unit_id) : null
+  const runningDeeper = running ? findDeeperUnit(running.unit_id) : undefined
+  const runningUnit = running ? (runningDeeper ? { title: deeperUnitLabel(runningDeeper) } : findClayUnit(running.unit_id)) : null
   const pace = state?.clay_pace ?? null
 
   return (
@@ -138,14 +143,39 @@ export default async function CockpitPortfolio({
                 key={c.slug}
                 href={`/cockpit/portfolio?course=${c.slug}`}
                 title={`${c.title} · ${done}/${c.lessons.length}`}
-                className={`rounded-md border px-2 py-1 ${c.slug === course.slug ? 'border-accent text-ink' : 'border-edge text-ink-soft hover:text-ink'}`}
+                className={`rounded-md border px-2 py-1 ${!deeperModule && c.slug === course.slug ? 'border-accent text-ink' : 'border-edge text-ink-soft hover:text-ink'}`}
               >
                 {i + 1}
                 {done === c.lessons.length ? ' ✓' : ''}
               </Link>
             )
           })}
+          <span className="px-1 py-1 text-ink-soft">· going deeper</span>
+          {DEEPER_MODULES.map((m) => {
+            const core = m.units.filter((u) => !u.optional)
+            const done = core.filter((u) => statusFor(u.id) === 'done').length
+            return (
+              <Link
+                key={m.slug}
+                href={`/cockpit/portfolio?module=${m.slug}`}
+                title={`Module ${m.number} · ${m.title} · ${done}/${core.length}`}
+                className={`rounded-md border px-2 py-1 ${deeperModule?.slug === m.slug ? 'border-accent text-ink' : 'border-edge text-ink-soft hover:text-ink'}`}
+              >
+                M{m.number}
+                {done === core.length ? ' ✓' : ''}
+              </Link>
+            )
+          })}
         </nav>
+        {deeperModule ? (
+          <DeeperSection
+            module={deeperModule}
+            statusFor={statusFor}
+            hoursFor={hoursFor}
+            runningId={running?.unit_id ?? null}
+          />
+        ) : (
+        <>
         <div className="mb-4 flex items-baseline justify-between gap-3">
           <h2 className="text-lg font-semibold">{course.title}</h2>
           <a href={courseUrl(course)} target="_blank" rel="noopener noreferrer" className="shrink-0 font-mono text-xs text-accent hover:text-accent-dark">
@@ -169,6 +199,8 @@ export default async function CockpitPortfolio({
             )
           })}
         </ul>
+        </>
+        )}
       </section>
 
       {/* Certification steps */}
@@ -221,14 +253,36 @@ export default async function CockpitPortfolio({
           <fieldset className="rounded-md border border-edge bg-paper p-3">
             <legend className="px-1 font-mono text-[11px] uppercase tracking-wide text-ink-soft">Links to</legend>
             <div className="max-h-56 space-y-1 overflow-y-auto text-sm">
-              <label className="flex items-center gap-2 font-medium">
-                <input type="checkbox" name="unitIds" value={courseUnitId(course)} /> {course.title} (course)
-              </label>
-              {course.lessons.map((l) => (
-                <label key={l.slug} className="flex items-center gap-2 pl-4 text-ink-muted">
-                  <input type="checkbox" name="unitIds" value={lessonUnitId(l)} /> {l.title}
-                </label>
-              ))}
+              {deeperModule ? (
+                <>
+                  <p className="font-medium">Module {deeperModule.number} · {deeperModule.title}</p>
+                  {deeperModule.units.map((u) => (
+                    <label key={u.id} className="flex items-center gap-2 pl-4 text-ink-muted">
+                      <input type="checkbox" name="unitIds" value={u.id} /> {u.title}
+                      {u.optional ? <span className="font-mono text-[10px] text-ink-soft">optional</span> : null}
+                    </label>
+                  ))}
+                  {deeperModule.units.flatMap((u) => u.clayUnitIds ?? []).map((id) => {
+                    const cu = findClayUnit(id)
+                    return cu ? (
+                      <label key={id} className="flex items-center gap-2 pl-4 text-ink-muted">
+                        <input type="checkbox" name="unitIds" value={id} /> Clay: {cu.title}
+                      </label>
+                    ) : null
+                  })}
+                </>
+              ) : (
+                <>
+                  <label className="flex items-center gap-2 font-medium">
+                    <input type="checkbox" name="unitIds" value={courseUnitId(course)} /> {course.title} (course)
+                  </label>
+                  {course.lessons.map((l) => (
+                    <label key={l.slug} className="flex items-center gap-2 pl-4 text-ink-muted">
+                      <input type="checkbox" name="unitIds" value={lessonUnitId(l)} /> {l.title}
+                    </label>
+                  ))}
+                </>
+              )}
               {CLAY_CERT_TRACKS.flatMap((t) =>
                 t.steps.map((s) => (
                   <label key={`${t.id}-${s.id}`} className="flex items-center gap-2 text-ink-muted">
@@ -237,7 +291,7 @@ export default async function CockpitPortfolio({
                 )),
               )}
             </div>
-            <p className="mt-2 font-mono text-[10px] text-ink-soft">The topmost ticked item becomes the primary unit. Switch course above to link other lessons.</p>
+            <p className="mt-2 font-mono text-[10px] text-ink-soft">The topmost ticked item becomes the primary unit. Switch course or module above to link other units.</p>
           </fieldset>
           <input name="title" placeholder="Title" required className="w-full rounded-md border border-edge bg-paper px-3 py-2 text-sm" />
           <input name="artifactUrl" placeholder="Artifact URL (https — GitHub / Notion / Loom)" className="w-full rounded-md border border-edge bg-paper px-3 py-2 text-sm" />
@@ -352,5 +406,68 @@ function FormButton({
       {extra ? Object.entries(extra).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />) : null}
       <button className="rounded-md border border-edge px-2.5 py-1 text-xs hover:border-accent">{label}</button>
     </form>
+  )
+}
+
+
+function DeeperSection({
+  module: m,
+  statusFor,
+  hoursFor,
+  runningId,
+}: {
+  module: DeeperModule
+  statusFor: (id: string) => string
+  hoursFor: (id: string) => number
+  runningId: string | null
+}) {
+  const clayLinks = m.units.flatMap((u) => (u.clayUnitIds ?? []).map((id) => ({ id, required: true })))
+  return (
+    <>
+      <div className="mb-1 flex items-baseline justify-between gap-3">
+        <h2 className="text-lg font-semibold">
+          Module {m.number} · {m.title}
+        </h2>
+        <span className="shrink-0 font-mono text-[11px] text-ink-soft">{modulePoints(m)} pts</span>
+      </div>
+      <p className="mb-2 text-sm text-ink-muted">{m.summary}</p>
+      <p className="mb-3 font-mono text-[11px] text-ink-soft">{SYNTHETIC_WORLD_NOTE}</p>
+      <p className="mb-3 font-mono text-[11px] text-ink-soft">
+        Live units: record attempt 1, take one coaching note, redo the weak segment. Rehearse with AI off where the loop bans it.
+      </p>
+      {clayLinks.length ? (
+        <p className="mb-3 font-mono text-[11px] text-ink-soft">
+          Uses Clay:{' '}
+          {clayLinks.map(({ id, required }, i) => {
+            const cu = findClayUnit(id)
+            return cu ? (
+              <span key={id}>
+                {i ? ' · ' : ''}
+                <a href={cu.source_url} target="_blank" rel="noopener noreferrer" className="text-accent hover:text-accent-dark">
+                  {cu.title}
+                </a>
+                {required ? '' : ' (optional)'}
+              </span>
+            ) : null
+          })}
+        </p>
+      ) : null}
+      <ul className="space-y-2">
+        {m.units.map((u) => (
+          <UnitRow
+            key={u.id}
+            unitId={u.id}
+            title={u.title}
+            meta={[
+              u.produces,
+              `c${u.complexity} · ${u.mode} · ${u.roles.length ? u.roles.map((r) => ROLE_LABEL[r]).join(', ') : 'every path'}${u.core ? ' · core' : ''}${u.optional ? ' · optional' : ''}${u.needsData ? ` · ${u.needsData}` : ''}`,
+              `${STATUS_LABEL[statusFor(u.id)]} · ${hoursFor(u.id)}h logged`,
+            ].join(' — ')}
+            status={statusFor(u.id)}
+            isRunning={runningId === u.id}
+          />
+        ))}
+      </ul>
+    </>
   )
 }

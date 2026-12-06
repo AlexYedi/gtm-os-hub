@@ -6,7 +6,7 @@ import { redirect } from 'next/navigation'
 import { assertCockpit } from '@/lib/auth'
 import { admin } from '@/lib/supabase/admin'
 import { parseArtifactForm } from '@/lib/portfolio-artifact'
-import { isClayUnit } from '@/lib/clay-catalog'
+import { isPortfolioUnit } from '@/lib/deeper'
 
 // Every action re-verifies auth FIRST (Server Actions are public POST endpoints;
 // the /cockpit middleware only gates navigation). Same severity as the PII gate.
@@ -62,10 +62,10 @@ export async function setStatusAction(formData: FormData) {
   refresh()
 }
 
-/** Retired-curriculum guard: new time/status/artifacts only go to Clay units. */
+/** Retired-curriculum guard: time/status only go to portfolio units (Clay catalog or Going Deeper). */
 function clayUnitOrNull(formData: FormData): string | null {
   const unitId = String(formData.get('unitId') || '')
-  return unitId && isClayUnit(unitId) ? unitId : null
+  return unitId && isPortfolioUnit(unitId) ? unitId : null
 }
 
 /**

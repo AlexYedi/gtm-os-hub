@@ -1,4 +1,4 @@
-import { findClayUnit } from './clay-catalog'
+import { isPortfolioUnit } from './deeper'
 import { publicArtifactUrl } from './sources/learning'
 
 /**
@@ -32,8 +32,8 @@ export function parseArtifactForm(fd: FormData): ArtifactResult {
     unitIds.splice(unitIds.indexOf(primary), 1)
     unitIds.unshift(primary)
   }
-  if (unitIds.length === 0) return { ok: false, error: 'Link at least one course, lesson or certification step.' }
-  const unknown = unitIds.find((id) => !findClayUnit(id))
+  if (unitIds.length === 0) return { ok: false, error: 'Link at least one course, lesson, certification step or Going Deeper unit.' }
+  const unknown = unitIds.find((id) => !isPortfolioUnit(id))
   if (unknown) return { ok: false, error: `Unknown unit: ${unknown}` }
 
   const kind = str(fd.get('kind')) as ArtifactKind

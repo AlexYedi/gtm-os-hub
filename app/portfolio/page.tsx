@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import { getPublicPortfolio } from '@/lib/sources/learning'
-import { artifactViews, certViews, courseViews, portfolioInsights, toProgressMap } from '@/lib/portfolio-view'
+import { artifactViews, certViews, courseViews, deeperViews, portfolioInsights, toProgressMap } from '@/lib/portfolio-view'
 import { CERTIFICATIONS_URL } from '@/lib/clay-catalog'
 import { CATALOG_VERIFIED_ON, CERT_CRITERIA, CLAY_UNIVERSITY_URL } from '@/content/clay/catalog'
 import { ProgressMeter, StatCard } from '@/components/portfolio/ui'
+import { ROLE_LABEL, SYNTHETIC_WORLD_NOTE } from '@/content/deeper/modules'
 
 // ISR — render never blocks on the database.
 export const revalidate = 900
@@ -24,6 +25,7 @@ export default async function PortfolioPage() {
   const courses = courseViews(pm)
   const certs = certViews(pm)
   const artifacts = artifactViews(submissions)
+  const deeper = deeperViews(pm)
 
   return (
     <main className="mx-auto max-w-4xl px-6 py-16 md:py-20">
@@ -58,10 +60,11 @@ export default async function PortfolioPage() {
           <h2 className="text-lg font-semibold">Progress</h2>
           <span className="font-mono text-xs text-ink-soft">source: supabase · learning schema</span>
         </div>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           <StatCard label="Lessons" value={`${insights.lessonsDone}/${insights.lessonsTotal}`} sub="done" />
           <StatCard label="Courses" value={`${insights.coursesComplete}/${insights.coursesTotal}`} sub="complete" />
           <StatCard label="Certification" value={`${insights.certStepsDone}/${insights.certStepsTotal}`} sub="steps done" />
+          <StatCard label="Going deeper" value={`${insights.deeperDone}/${insights.deeperTotal}`} sub="units, M4–M8" />
           <StatCard label="Published" value={`${insights.published}`} sub="artifacts" />
         </div>
       </section>
@@ -180,6 +183,56 @@ export default async function PortfolioPage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      {/* Going deeper — Alex's own build briefs after the certifications (G-05). Listed in order; nothing is locked. */}
+      <section className="mt-12">
+        <div className="mb-1 flex items-baseline justify-between">
+          <h2 className="text-lg font-semibold">Going deeper</h2>
+          <span className="font-mono text-xs text-ink-soft">modules 4–8 · my own work</span>
+        </div>
+        <p className="mb-4 max-w-prose text-sm text-ink-muted">
+          Clay teaches the platform. These modules go further: the real AE and growth-AM motions, how the modern stack changes
+          them, and the systems work that makes them trustworthy. They are my own work, not Clay coursework.
+        </p>
+        <p className="mb-4 max-w-prose font-mono text-[11px] text-ink-soft">{SYNTHETIC_WORLD_NOTE}</p>
+        <div className="space-y-3">
+          {deeper.map((m) => (
+            <div key={m.slug} className="rounded-lg border border-edge bg-surface p-4">
+              <div className="flex items-start justify-between gap-3">
+                <h3 className="text-sm font-semibold leading-snug">
+                  <span className="mr-2 font-mono text-xs text-ink-soft">M{m.number}</span>
+                  {m.title}
+                </h3>
+                <span className="shrink-0 font-mono text-[11px] text-ink-soft">
+                  {m.done}/{m.total}
+                </span>
+              </div>
+              <p className="mt-1 text-sm leading-relaxed text-ink-muted">{m.summary}</p>
+              <ul className="mt-3 space-y-1.5">
+                {m.units.map((u) => (
+                  <li key={u.unitId} className="flex items-start gap-2 text-sm text-ink-muted">
+                    <span
+                      className="mt-1.5 h-2 w-2 shrink-0 rounded-full"
+                      style={{ background: u.done ? 'var(--color-done)' : 'var(--color-pending)' }}
+                      aria-hidden
+                    />
+                    <span>
+                      {u.title}
+                      {u.done ? <span className="sr-only"> (done)</span> : null}
+                      <span className="ml-2 font-mono text-[10px] text-ink-soft">
+                        {u.mode}
+                        {u.roles.length ? ` · ${u.roles.map((r) => ROLE_LABEL[r]).join(', ')}` : ' · every path'}
+                        {u.optional ? ' · optional' : ''}
+                        {u.needsData ? ' · needs real data' : ''}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
       </section>
 
       <footer className="mt-16 border-t border-edge pt-6 font-mono text-xs text-ink-soft">

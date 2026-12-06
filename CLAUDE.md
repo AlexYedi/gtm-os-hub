@@ -81,11 +81,14 @@ constraints for any future data work here:
 - The learning plane (progress, time-on-task, portfolio artifacts) is the one place this Hub owns
   canonical state. It lives in the `learning` schema of the Hub's own Supabase project, separate
   from the MI graph.
-- **Clay University is the curriculum; this Hub never authors or mirrors coursework.** Store only
-  Clay course and certification titles, identifiers and links, progress, and Alex's own output.
-- **The home-grown GTM University curriculum is retired in place.** Keep its rows, migrations and
-  `unit_id` slugs, and keep the existing plumbing (timer, progress, publish-gated submissions).
-  No destructive migrations.
+- **GTM University was re-scoped when Clay University's courses and certifications became the better
+  foundation.** Clay teaches the platform (Modules 1–3). The Hub keeps what goes further, the real
+  AE and growth-AM motions and how the modern stack changes them, as the post-Clay modules. The plan
+  changes as the evidence does.
+- Units outside the current plan stay in the database unchanged. Never delete rows or rename
+  `unit_id` slugs; no destructive migrations.
+- The Hub never mirrors Clay's coursework: for Clay it stores only course and certification titles,
+  ids, links and progress. The post-Clay modules and portfolio items are Alex's own work.
 - Portfolio artifacts can hold real prospect data from Clay builds. Everything published goes
   through the existing PII egress guard (rules in AGENTS.md).
 Rationale + decision records live in the private Empire pipeline repo → `docs/adr/`.
