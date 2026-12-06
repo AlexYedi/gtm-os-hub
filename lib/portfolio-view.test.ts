@@ -13,7 +13,7 @@ test('fresh DB: zero done, catalog totals, nothing invented', () => {
   const i = portfolioInsights(toProgressMap([]), 0)
   expect(i).toEqual({
     lessonsDone: 0, lessonsTotal: 172, coursesComplete: 0, coursesTotal: 17,
-    certStepsDone: 0, certStepsTotal: 12, published: 0,
+    certStepsDone: 0, certStepsTotal: 12, deeperDone: 0, deeperTotal: 16, published: 0,
   })
   expect(courseViews(toProgressMap([]))).toHaveLength(17)
   expect(certViews(toProgressMap([])).map((t) => t.steps.length)).toEqual([4, 4, 4])
