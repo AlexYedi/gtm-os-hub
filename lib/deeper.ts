@@ -1,5 +1,6 @@
 import { DEEPER_MODULES, type DeeperModule, type DeeperUnit } from '../content/deeper/modules'
 import { findClayUnit } from './clay-catalog'
+import { isFdeUnit } from './fde'
 
 /** Going Deeper lookups (G-05, GTM-38). Display order only — nothing here gates anything. */
 
@@ -16,8 +17,8 @@ export function findDeeperUnit(unitId: string): DeeperRef | undefined {
 
 export const isDeeperUnit = (unitId: string) => !!findDeeperUnit(unitId)
 
-/** Any unit the portfolio tracks today: Clay catalog or Going Deeper. Everything else is retired v1. */
-export const isPortfolioUnit = (unitId: string) => !!findClayUnit(unitId) || isDeeperUnit(unitId)
+/** Any unit the portfolio tracks today: Clay catalog, post-Clay modules or the FDE track. Everything else is retired v1. */
+export const isPortfolioUnit = (unitId: string) => !!findClayUnit(unitId) || isDeeperUnit(unitId) || isFdeUnit(unitId)
 
 export function findModule(slug: string): DeeperModule | undefined {
   return DEEPER_MODULES.find((m) => m.slug === slug)

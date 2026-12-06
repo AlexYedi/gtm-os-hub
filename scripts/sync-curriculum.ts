@@ -11,6 +11,7 @@
  */
 import { assertPathCoverage, assertUniqueIds, flattenCurriculum } from '../lib/curriculum'
 import { assertUniqueClayIds, clayTotals, flattenClayCatalog } from '../lib/clay-catalog'
+import { flattenFde } from '../lib/fde'
 
 function sqlStr(v: string): string {
   return `'${v.replace(/'/g, "''")}'`
@@ -48,6 +49,25 @@ on conflict (unit_id) do update set
   verified_on = excluded.verified_on, synced_at = now();`
 }
 
+/** FDE track upsert (G-06). Plain columns only; parents precede children. */
+export function buildFdeUpsertSql(): string {
+  const values = flattenFde()
+    .map(
+      (r) =>
+        `  (${sqlStr(r.unit_id)}, ${sqlVal(r.parent_id)}, ${sqlStr(r.level)}, 'fde', 'leveled', ${sqlVal(r.kind)}, ` +
+        `${sqlStr(r.title)}, null, false, ${r.sort_order}, ${sqlStr(r.verified_on)})`,
+    )
+    .join(',\n')
+  return `-- G-06 FDE track sync. Re-runnable.
+insert into learning.curriculum_unit
+  (unit_id, parent_id, level, domain_id, competency_mode, kind, title, complexity, is_capstone, sort_order, verified_on)
+values
+${values}
+on conflict (unit_id) do update set
+  parent_id = excluded.parent_id, level = excluded.level, kind = excluded.kind, title = excluded.title,
+  sort_order = excluded.sort_order, verified_on = excluded.verified_on, retired_at = null, synced_at = now();`
+}
+
 /** The retired GTM University tree (kept for the record; not synced by default). */
 export function buildUpsertSql(): string {
   const rows = flattenCurriculum()
@@ -79,7 +99,7 @@ async function main() {
     assertUniqueClayIds()
   }
   if (process.argv.includes('--sql')) {
-    console.log(v1 ? buildUpsertSql() : buildClayUpsertSql())
+    console.log(v1 ? buildUpsertSql() : `${buildClayUpsertSql()}\n\n${buildFdeUpsertSql()}`)
     return
   }
   const url = process.env.SUPABASE_URL

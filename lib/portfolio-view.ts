@@ -13,6 +13,7 @@ import {
 import type { PublicProgress, PublicSubmission } from './sources/learning'
 import { DEEPER_MODULES, type DeeperModule, type RoleTag, type UnitMode } from '../content/deeper/modules'
 import { deeperUnitLabel, findDeeperUnit } from './deeper'
+import { fdeUnitLabel, findFdeUnit } from './fde'
 
 /**
  * Public view model for /portfolio (G-04). Completion and published artifacts only.
@@ -141,6 +142,8 @@ export interface ArtifactView extends PublicSubmission {
 export function unitLabel(unitId: string): string | null {
   const d = findDeeperUnit(unitId)
   if (d) return deeperUnitLabel(d)
+  const f = findFdeUnit(unitId)
+  if (f) return fdeUnitLabel(f)
   const u = findClayUnit(unitId)
   if (!u) return null
   if (u.unit_type === 'lesson') {
@@ -157,7 +160,7 @@ export function artifactViews(subs: PublicSubmission[]): ArtifactView[] {
       const label = unitLabel(id)
       if (label) tags.push({ unitId: id, label })
     }
-    return { ...s, tags, earlierCurriculum: !s.unitIds.some((id) => isClayUnit(id) || !!findDeeperUnit(id)) }
+    return { ...s, tags, earlierCurriculum: !s.unitIds.some((id) => isClayUnit(id) || !!findDeeperUnit(id) || !!findFdeUnit(id)) }
   })
 }
 
