@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { isCockpitAuthed } from '@/lib/auth'
 import { getCockpitState, hasServiceKey } from '@/lib/sources/cockpit'
-import { CLAY_CERT_TRACKS, CLAY_COURSES } from '@/content/clay/catalog'
+import { CERT_CRITERIA, CLAY_CERT_TRACKS, CLAY_COURSES } from '@/content/clay/catalog'
 import {
   certStepUnitId,
   courseUnitId,
@@ -179,7 +179,11 @@ export default async function CockpitPortfolio({
             Open on Clay ↗
           </a>
         </div>
-        <p className="mb-3 font-mono text-[11px] text-ink-soft">Requirements unverified: paste them in from the logged-in portal.</p>
+        <p className="mb-3 font-mono text-[11px] text-ink-soft">
+          Same bars for every track. Build passes at {CERT_CRITERIA.build.pass}/{CERT_CRITERIA.build.outOf} ({CERT_CRITERIA.build.scoredOn}).
+          Interview passes at {CERT_CRITERIA.interview.pass}/{CERT_CRITERIA.interview.outOf} ({CERT_CRITERIA.interview.scoredOn}). Record
+          why you made each choice: that is what the interview scores.
+        </p>
         <ul className="space-y-2">
           {CLAY_CERT_TRACKS.flatMap((t) =>
             t.steps.map((s) => {

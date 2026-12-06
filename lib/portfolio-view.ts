@@ -67,7 +67,6 @@ export interface CertStepView {
 export interface CertTrackView {
   unitId: string
   title: string
-  requirementsVerified: boolean
   steps: CertStepView[]
   done: number
 }
@@ -99,7 +98,6 @@ export function certViews(pm: ProgressMap, tracks: ClayCertTrack[] = CLAY_CERT_T
     return {
       unitId: certTrackUnitId(t),
       title: t.title,
-      requirementsVerified: t.requirementsVerified,
       steps,
       done: steps.filter((s) => s.done).length,
     }

@@ -13,10 +13,10 @@ test('fresh DB: zero done, catalog totals, nothing invented', () => {
   const i = portfolioInsights(toProgressMap([]), 0)
   expect(i).toEqual({
     lessonsDone: 0, lessonsTotal: 172, coursesComplete: 0, coursesTotal: 17,
-    certStepsDone: 0, certStepsTotal: 9, published: 0,
+    certStepsDone: 0, certStepsTotal: 12, published: 0,
   })
   expect(courseViews(toProgressMap([]))).toHaveLength(17)
-  expect(certViews(toProgressMap([])).map((t) => t.steps.length)).toEqual([3, 3, 3])
+  expect(certViews(toProgressMap([])).map((t) => t.steps.length)).toEqual([4, 4, 4])
 })
 
 test('a course is complete only when every lesson is done', () => {
@@ -36,7 +36,8 @@ test('a course is complete only when every lesson is done', () => {
 test('cert steps count independently of courses', () => {
   const pm = toProgressMap([leaf('clay-cert-outbound-build', true)])
   expect(portfolioInsights(pm, 0).certStepsDone).toBe(1)
-  expect(certViews(pm).find((t) => t.unitId === 'clay-cert-outbound')?.steps[0].done).toBe(true)
+  const outbound = certViews(pm).find((t) => t.unitId === 'clay-cert-outbound')
+  expect(outbound?.steps.find((s) => s.unitId === 'clay-cert-outbound-build')?.done).toBe(true)
 })
 
 test('an artifact linked to two lessons renders both tags and no Clay app URL', () => {

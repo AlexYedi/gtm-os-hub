@@ -35,26 +35,41 @@ export interface ClayCourse {
 }
 
 export type ClayCertTrackId = 'inbound' | 'outbound' | 'ads'
-export type ClayCertStepId = 'build' | 'submit' | 'interview'
+/** Step ids are unit_id parts: never rename. `brief` was added 5 Dec (GTM-37); the others shipped in G-04. */
+export type ClayCertStepId = 'brief' | 'build' | 'submit' | 'interview'
 
 export interface ClayCertTrack {
   id: ClayCertTrackId
   title: string
   steps: { id: ClayCertStepId; title: string }[]
-  /** Requirements, rubric, cost and format sit behind the logged-in portal. Unverified until Alex pastes them in. */
-  requirementsVerified: false
 }
 
+/**
+ * Pass bars, the same for all three tracks (Alex, from the logged-in portal, 5 Dec 2026; GTM-35).
+ * Only the content differs by track: the scenario brief, the table, the test rows.
+ * Not yet known: cost, prerequisites, retake rules.
+ */
+export const CERT_CRITERIA = {
+  build: { pass: 23, outOf: 25, scoredOn: 'how well the Clay table and test rows solve the brief' },
+  interview: { pass: 22.5, outOf: 25, scoredOn: 'how you explain your choices' },
+  verifiedOn: '2026-12-05',
+} as const
+
 const CERT_STEPS: ClayCertTrack['steps'] = [
-  { id: 'build', title: 'Build' },
+  { id: 'brief', title: 'Receive the brief' },
+  { id: 'build', title: `Build (pass ${CERT_CRITERIA.build.pass}/${CERT_CRITERIA.build.outOf})` },
   { id: 'submit', title: 'Submit' },
-  { id: 'interview', title: 'Pass the interview' },
+  { id: 'interview', title: `Interview (pass ${CERT_CRITERIA.interview.pass}/${CERT_CRITERIA.interview.outOf})` },
 ]
 
+/**
+ * Array order IS the sequence (synced as sort_order): Outbound → Inbound → Ads, by relevance to the
+ * target commercial roles (Alex, 5 Dec). Not alphabetical, not Clay's order.
+ */
 export const CLAY_CERT_TRACKS: ClayCertTrack[] = [
-  { id: 'inbound', title: 'Inbound certification', steps: CERT_STEPS, requirementsVerified: false },
-  { id: 'outbound', title: 'Outbound certification', steps: CERT_STEPS, requirementsVerified: false },
-  { id: 'ads', title: 'Ads certification', steps: CERT_STEPS, requirementsVerified: false },
+  { id: 'outbound', title: 'Outbound certification', steps: CERT_STEPS },
+  { id: 'inbound', title: 'Inbound certification', steps: CERT_STEPS },
+  { id: 'ads', title: 'Ads certification', steps: CERT_STEPS },
 ]
 
 /** The 17 courses, in Clay's site order. Course-page slugs where the index and course page disagree. */

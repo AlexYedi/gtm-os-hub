@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { getPublicPortfolio } from '@/lib/sources/learning'
 import { artifactViews, certViews, courseViews, portfolioInsights, toProgressMap } from '@/lib/portfolio-view'
 import { CERTIFICATIONS_URL } from '@/lib/clay-catalog'
-import { CATALOG_VERIFIED_ON, CLAY_UNIVERSITY_URL } from '@/content/clay/catalog'
+import { CATALOG_VERIFIED_ON, CERT_CRITERIA, CLAY_UNIVERSITY_URL } from '@/content/clay/catalog'
 import { ProgressMeter, StatCard } from '@/components/portfolio/ui'
 
 // ISR — render never blocks on the database.
@@ -117,7 +117,9 @@ export default async function PortfolioPage() {
       {/* Certifications */}
       <section className="mb-12">
         <div className="mb-4 flex items-baseline justify-between">
-          <h2 className="text-lg font-semibold">Certifications</h2>
+          <h2 className="text-lg font-semibold">
+            Certifications <span className="font-mono text-xs font-normal text-ink-soft">· in the order I&rsquo;m taking them</span>
+          </h2>
           <a href={CERTIFICATIONS_URL} target="_blank" rel="noopener noreferrer" className="font-mono text-xs text-accent hover:text-accent-dark">
             Clay ↗
           </a>
@@ -139,9 +141,10 @@ export default async function PortfolioPage() {
                   </li>
                 ))}
               </ol>
-              {!t.requirementsVerified ? (
-                <p className="mt-3 font-mono text-[10px] text-ink-soft">requirements unverified</p>
-              ) : null}
+              <p className="mt-3 font-mono text-[10px] text-ink-soft">
+                pass: build {CERT_CRITERIA.build.pass}/{CERT_CRITERIA.build.outOf} · interview {CERT_CRITERIA.interview.pass}/
+                {CERT_CRITERIA.interview.outOf}
+              </p>
             </div>
           ))}
         </div>

@@ -109,7 +109,7 @@ Edit or weaken `lib/public-safety.ts` or the two safety test files (adding cases
 | **Total** | **15–20 h** (~2–3 focused days) | |
 
 ## Open items (Alex)
-- Certification requirements, rubric, cost and format, from the logged-in portal. The catalog marks them unverified until then.
+- ~~Certification requirements~~ Settled 5 Dec (GTM-37): the same bars for all three tracks (build 23/25, interview 22.5/25), steps brief → build → submit → interview, order Outbound → Inbound → Ads. Still unknown: cost, prerequisites, retake rules.
 - D10 Live Pursuit → YED-585 (Job-Search Engine). Its content stays retired here.
 - Close GTM-11 as decided (D9). GTM-3 (Done) and GTM-29 (Canceled) were already closed on 5 Dec.
 - Bring the Hub DB back (GTM-36) before 0007 is applied.
