@@ -203,7 +203,7 @@ export const FDE_LAYERS: FdeLayer[] = [
   qs:[["When does multi-agent help?","When a task splits into independent parts, like broad research, so agents can work in parallel with separate contexts."],["Why does long-running agent work need durable state?","Calls fail, limits hit and people step in; without checkpoints a failure means starting over."]],
   src:[["Anthropic: How we built our multi-agent research system","https://www.anthropic.com/engineering/built-multi-agent-research-system"],["Lilian Weng: LLM-powered autonomous agents","https://lilianweng.github.io/posts/2023-06-23-agent/"]]}
 ]},
-{id:"evals",n:8,t:"Evals and observability",tag:"Knowing it works",why:"The difference between a demo and a system. This is where your Hub's 'no fabricated numbers' rule lives in AI terms.",subs:[
+{id:"evals",n:8,t:"Evals and observability",tag:"Knowing it works",why:"The difference between a demo and a system. It is the AI version of a rule this Hub already runs on: no fabricated numbers.",subs:[
  {id:"e-design",t:"Eval design and error analysis",fde:"covered",fdeNote:"Old d5-eval-harness, d5-eo-seeded-suite, d5-eo-transcript-analysis",
   c:["Start from real outputs: read transcripts, label failures, and group them into failure modes before writing any metric.","A golden set is labelled examples with expected outputs or pass criteria; it turns 'feels better' into a number.","Assertions (code checks) are cheap and exact; use them before model-graded checks.","Re-run the suite on every prompt or model change: a regression log is the memory of what broke."],
   tools:"Braintrust, LangSmith, promptfoo, Inspect, plain spreadsheets",
@@ -229,7 +229,7 @@ export const FDE_LAYERS: FdeLayer[] = [
   qs:[["What belongs in an LLM trace?","Prompt and response, model and parameters, token counts, latency, cost, tool calls and their results, tied to one request."],["What is drift here?","The live inputs or outputs shifting away from what you evaluated on, so quality changes without any code change."]],
   src:[["OpenTelemetry: GenAI semantic conventions","https://opentelemetry.io/docs/specs/semconv/gen-ai/"]]}
 ]},
-{id:"safety",n:9,t:"Safety, security and governance",tag:"Trust and control",why:"What lets a buyer say yes. Security reviews, legal and the CISO live here, and so does your own PII guard.",subs:[
+{id:"safety",n:9,t:"Safety, security and governance",tag:"Trust and control",why:"What lets a buyer say yes. Security reviews, legal and the CISO live here, and so does this Hub's own PII guard.",subs:[
  {id:"g-align",t:"Alignment, hallucination and model behaviour",fde:"gap",
   c:["Hallucination is fluent output not grounded in fact; it comes from predicting plausible text, not looking things up.","Mitigations: ground answers in retrieved sources, ask for citations, allow 'I don't know', and verify.","Alignment is shaping models to be helpful, honest and harmless; interpretability research tries to see why models do what they do."],
   tools:"Anthropic model cards and system cards, citations APIs",
@@ -255,7 +255,7 @@ export const FDE_LAYERS: FdeLayer[] = [
   qs:[["What are the three questions to ask any AI vendor about data?","Do they train on it, how long do they keep it, and where is it processed and stored?"],["Why does enrichment raise privacy issues?","It compiles personal data about people who did not provide it to you, which privacy laws regulate."]],
   src:[["EU AI Act overview","https://artificialintelligenceact.eu/"],["ICO: AI and data protection guidance","https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/artificial-intelligence/"]]}
 ]},
-{id:"market",n:10,t:"Product, GTM and market",tag:"Where value is captured",why:"Where your commercial background is the edge: turning capability into adoption, pricing and revenue.",subs:[
+{id:"market",n:10,t:"Product, GTM and market",tag:"Where value is captured",why:"Where a commercial background is the edge: turning capability into adoption, pricing and revenue.",subs:[
  {id:"p-ux",t:"AI product patterns",fde:"gap",
   c:["Common patterns: copilot (assists a human), agent (acts with approval), and background automation.","Good AI UX shows sources, makes correction easy, sets expectations, and keeps a human in control of consequential steps.","Adoption depends on trust built through visible accuracy, not on capability alone."],
   tools:"Product teardowns: Clay, Cursor, Perplexity, Claude",
