@@ -56,8 +56,11 @@ export default async function SystemPage() {
         <Link href="/signal" className="rounded-md px-3 py-1.5 text-ink-soft hover:text-ink">
           Signal
         </Link>
-        <Link href="/university" className="rounded-md px-3 py-1.5 text-ink-soft hover:text-ink">
-          GTM University
+        <Link href="/portfolio" className="rounded-md px-3 py-1.5 text-ink-soft hover:text-ink">
+          GTM Portfolio
+        </Link>
+        <Link href="/fde" className="rounded-md px-3 py-1.5 text-ink-soft hover:text-ink">
+          FDE Track
         </Link>
       </nav>
 

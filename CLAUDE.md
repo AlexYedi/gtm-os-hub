@@ -2,10 +2,13 @@
 ## gtm-os Hub — Dashboard-as-Portfolio
 
 ### What this is
-A live, projection-based hub. One Next.js app, two audiences, three depths:
+A live, projection-based hub. One Next.js app, two audiences:
 - **The Work, Live** (`/`) — public proof-of-work stream (shipped commits / PRs / releases).
 - **Living System Map** (`/system`) — public technical drill-down (interactive architecture).
 - **The Cockpit** (`/cockpit`) — private, auth-gated management surface.
+- **GTM Portfolio** (`/portfolio`) — public; only explicitly published items render. Progress against
+  Clay University's courses and certification tracks, plus the notes, builds and tests made along
+  the way. `/university` redirects here (G-04).
 
 It is a **projection layer**: it owns ~zero canonical state and reads its data sources
 (GitHub, Linear, Notion, Supabase) over external APIs. The data lives in a separate private
@@ -73,9 +76,21 @@ constraints for any future data work here:
   the account boundary is a hard wall).
 - **Don't re-fork the data** — this Hub reads the shared graph, it doesn't own one; there is no
   gtm-side spine to rebuild.
-- **This Hub's identity is a preserved invariant** (mission, style, University, `/signal`, Orchid) —
-  the consolidation protected it deliberately; keep it.
-- The learning plane (University / time-tracking) stays its own separate project — unaffected.
+- **This Hub's identity is a preserved invariant** (mission, style, `/signal`, Orchid) — the
+  consolidation protected it deliberately; keep it. The GTM Portfolio is its learning surface.
+- The learning plane (progress, time-on-task, portfolio artifacts) is the one place this Hub owns
+  canonical state. It lives in the `learning` schema of the Hub's own Supabase project, separate
+  from the MI graph.
+- **GTM University was re-scoped when Clay University's courses and certifications became the better
+  foundation.** Clay teaches the platform (Modules 1–3). The Hub keeps what goes further, the real
+  AE and growth-AM motions and how the modern stack changes them, as the post-Clay modules. The plan
+  changes as the evidence does.
+- Units outside the current plan stay in the database unchanged. Never delete rows or rename
+  `unit_id` slugs; no destructive migrations.
+- The Hub never mirrors Clay's coursework: for Clay it stores only course and certification titles,
+  ids, links and progress. The post-Clay modules and portfolio items are Alex's own work.
+- Portfolio artifacts can hold real prospect data from Clay builds. Everything published goes
+  through the existing PII egress guard (rules in AGENTS.md).
 Rationale + decision records live in the private Empire pipeline repo → `docs/adr/`.
 
 ### MCP

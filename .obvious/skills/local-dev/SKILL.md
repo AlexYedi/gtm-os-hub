@@ -16,7 +16,7 @@ Recorded from the onboarding run on 2026-10-30 (fresh checkout, all checks green
    (fine-grained, read-only Contents on AlexYedi/gtm-os); `/signal` needs `MI_SUPABASE_URL`/`ANON_KEY`.
 3. **Run:** `bun dev` → Next.js prints `Local: http://localhost:3000`. Parse the port from that
    output; no leftover `.next/dev-server.lock` issues observed.
-4. **Verify primary flow:** curl `/`, `/system`, `/signal`, `/university` — expect HTTP 200 and
+4. **Verify primary flow:** curl `/`, `/system`, `/signal`, `/portfolio` — expect HTTP 200 and
    `instrumenting` fixture panels on data-driven surfaces (that is the honest-empty state working).
    `/cockpit` is auth-gated (needs `COCKPIT_PASSWORD`).
 5. **Proof:**

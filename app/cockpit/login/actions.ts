@@ -15,7 +15,7 @@ export async function loginAction(formData: FormData) {
       path: '/',
       maxAge: 60 * 60 * 24 * 30,
     })
-    redirect('/cockpit/university')
+    redirect('/cockpit/portfolio')
   }
   redirect('/cockpit/login?e=1')
 }

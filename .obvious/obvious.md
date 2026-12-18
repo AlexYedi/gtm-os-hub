@@ -1,7 +1,7 @@
 # gtm-os-hub — The Hub (Dashboard-as-Portfolio)
 
 One Next.js App Router app, two audiences, three depths: The Work, Live (`/`), Living System Map
-(`/system`), Cockpit (`/cockpit`, auth-gated). Also `/signal` and `/university`. It is a
+(`/system`), Cockpit (`/cockpit`, auth-gated). Also `/signal` and `/portfolio`. It is a
 **projection layer** — it owns ~zero canonical state and reads GitHub / Linear / Notion / Supabase
 over external APIs.
 
@@ -38,8 +38,8 @@ Secrets live in `.env` (gitignored) or Vercel env — never committed.
 ## Codebase map
 | Path | What it is |
 |---|---|
-| `app/` | Routes: `/` (Work, Live), `/system`, `/signal`, `/university`, `/cockpit` (gated, incl. `login/`, `university/`) |
-| `components/` | Presentational components mirroring routes (`system/`, `signal/`, `university/`, `WorkStream.tsx`) |
+| `app/` | Routes: `/` (Work, Live), `/system`, `/signal`, `/portfolio`, `/cockpit` (gated, incl. `login/`, `portfolio/`) |
+| `components/` | Presentational components mirroring routes (`system/`, `signal/`, `portfolio/`, `WorkStream.tsx`) |
 | `content/` | Content-as-code: system-map topology (`system-map.ts`), `curriculum/` |
 | `lib/` | `public-safety.ts` (PII egress guard + tests), `sources/` (source adapters returning PII-safe `Public*` types), `auth.ts`, `curriculum.ts`, `supabase/` |
 | `scripts/` | `verify-egress.ts`, `sync-curriculum.ts`, `check-signal.ts` |
@@ -48,7 +48,7 @@ Secrets live in `.env` (gitignored) or Vercel env — never committed.
 | `.github/workflows/` | CI (`ci.yml`) and supabase health check |
 
 ## Local verification
-1. `bun install` → `bun dev` → curl `/`, `/system`, `/signal`, `/university` (all 200; fixture panels render `instrumenting`).
+1. `bun install` → `bun dev` → curl `/`, `/system`, `/signal`, `/portfolio` (all 200; fixture panels render `instrumenting`).
 2. `bun test` → 54 pass, 0 fail.
 3. `bun run typecheck` → clean.
 4. `bun run build` → succeeds.

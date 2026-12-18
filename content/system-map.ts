@@ -78,9 +78,9 @@ export const NODES: SystemNode[] = [
   },
   {
     id: 'university',
-    label: 'GTM University',
+    label: 'GTM Portfolio',
     kind: 'surface',
-    blurb: 'Self-instrumented learning surface. Public completion metrics only; the forecast and logged time stay in the cockpit.',
+    blurb: 'Progress through Clay University’s courses and certifications, plus the work I chose to publish. Completion and published artifacts only; logged time and pace stay in the cockpit.',
     source: 'Next.js route',
     x: 38,
     y: 64,

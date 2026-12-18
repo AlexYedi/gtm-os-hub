@@ -29,7 +29,7 @@ bun run scripts/verify-egress.ts   # needs GITHUB_TOKEN in .env
 
 ## Layout
 ```
-app/                 # routes — / (The Work, Live) · /system · /signal · /university · /cockpit (gated)
+app/                 # routes — / (The Work, Live) · /system · /signal · /portfolio · /cockpit (gated)
 components/           # presentational
 content/              # content-as-code (system-map topology, curriculum)
 docs/                 # build specs + build journal (the "arc")

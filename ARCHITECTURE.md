@@ -80,11 +80,11 @@ A visitor descends only as far as their interest takes them.
 | 1 | **The Work, Live** (leads) | `/` | Recruiter / hiring manager / anyone | public |
 | 2 | **Living System Map** (drill-in) | `/system` | Technical interviewer / curious engineer | public |
 | 2 | **Signal** (topic intelligence) | `/signal` | Technical interviewer / curious engineer | public |
-| 2 | **GTM University** (learning) | `/university` | Recruiter / interviewer | public |
+| 2 | **GTM Portfolio** (Clay University progress + published work; G-04) | `/portfolio` | Recruiter / interviewer | public |
 | 3 | **The Cockpit** (operate) | `/cockpit` | Alex daily; shown selectively in interviews | gated |
 
 A tier nav on the public site moves between the Tier-1/2 surfaces. Same data, progressive depth.
-`/signal` and `/university` are **Tier-2 sibling surfaces** — dedicated homes for datasets too rich
+`/signal` and `/portfolio` are **Tier-2 sibling surfaces** — dedicated homes for datasets too rich
 to inline on The Work, Live. (`/signal` records a deliberate divergence from §9's original "render on
 The Work, Live" intent — see §9.)
 
@@ -181,7 +181,7 @@ The R2 surface splits on PII, along the boundary the Hub already has:
   architecture.md (line 402 "dashboard uses anon key + RLS" vs line 404 "service-role server-side"):
   **anon for the public half, service-role only in the cockpit.**
 - **Every public `signal_read` payload still ends with `assertPublicSafe`** (§0). The spine node and
-  topic panels sit behind the same egress gate as GitHub / Linear / University. Bridge people reach a
+  topic panels sit behind the same egress gate as GitHub / Linear / Portfolio. Bridge people reach a
   public surface only via the allow-listed `PublicBridgePerson` projection (name + public title +
   themes; never email/linkedin/phone) plus the suppression gate.
 - **Red-flag #4 gate** ("no sixth content skill before the R2 dashboard exists") is satisfied when the
